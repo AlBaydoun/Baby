@@ -394,6 +394,11 @@ body[data-scene="jungle"] .ground {
 .ctl:active { transform: scale(.92); }
 .ctl.off { background: rgba(255,255,255,.42); opacity: .75; }
 
+.ctl:focus-visible, .scene-btn:focus-visible, .start-btn:focus-visible, .animal:focus-visible {
+  outline: .6vmin solid #2f6bd8;
+  outline-offset: .4vmin;
+}
+
 .scene-btn {
   display: flex; align-items: center; gap: 1.4vmin;
   border: none; border-radius: 999px;

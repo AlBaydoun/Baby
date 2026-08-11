@@ -26,6 +26,17 @@ python3 -m http.server 8000     # then open http://localhost:8000
 The folder can also be dropped straight into GitHub Pages, Netlify, or any
 static host; there is no build step.
 
+### One file to share
+
+`dist/index.html` is the whole game — markup, styles, artwork and sounds — in
+a single self-contained file with no external requests at all. Email it, drop
+it on any host, or open it straight from disk. Rebuild it after changing the
+source with:
+
+```sh
+node tools/bundle.js
+```
+
 ## How it plays
 
 - **Tap an animal** → its sound, its name in a bubble and spoken aloud, a
@@ -64,6 +75,8 @@ stomp, frogs hop in arcs, snakes slither in a wave, parrots and owls fly.
 
 ```
 index.html        the page
+dist/index.html   the same game bundled into one self-contained file
+tools/bundle.js   builds that bundle
 styles.css        layout, scenery, walk cycles, tap celebrations
 js/audio.js       Web Audio synthesis — every animal call, built from
                   oscillators, filters and envelopes
