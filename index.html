@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#57b9f0">
+<meta name="description" content="A first game for babies and toddlers: tap an animal to hear its sound and watch it move.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>Animal Friends — Sounds &amp; Moves</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐮</text></svg>">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-scene="farm">
+
+<div id="app">
+  <div id="bg"></div>
+  <div id="play"></div>
+  <div id="fx"></div>
+
+  <div id="hint" class="hint">Tap an animal 👆</div>
+
+  <div class="controls top">
+    <button id="btn-sound" class="ctl" aria-label="Sound on or off">🔊</button>
+    <button id="btn-full" class="ctl" aria-label="Full screen">⛶</button>
+  </div>
+
+  <div class="controls bottom" id="scenes"></div>
+
+  <div id="start" class="start">
+    <h1>Animal Friends 🐮🐑🦁</h1>
+    <p>Tap an animal to hear it and watch it move</p>
+    <button id="start-btn" class="start-btn">Play ▶</button>
+  </div>
+</div>
+
+<script src="js/audio.js"></script>
+<script src="js/scenery.js"></script>
+<script src="js/animals.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
