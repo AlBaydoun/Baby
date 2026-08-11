@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Human's Duty Association">
+  <rect width="64" height="64" rx="14" fill="#0E2C22"/>
+  <path d="M32 9 22.4 23.5h5.3L20 35.6h6.9L16 48h14.2v7h3.6v-7H48L37.1 35.6H44L36.3 23.5h5.3L32 9Z" fill="#FBF9F5"/>
+  <circle cx="32" cy="55.5" r="2.6" fill="#D4622A"/>
+</svg>

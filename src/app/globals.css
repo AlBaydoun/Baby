@@ -1,0 +1,390 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ==========================================================================
+   Design tokens
+
+   Colours are declared as space-separated RGB channels so Tailwind can apply
+   opacity modifiers (`bg-cedar-600/40`). The palette is warm throughout: the
+   neutral ramp is limestone rather than grey, which is what stops the site
+   reading as another cold institutional template.
+   ========================================================================== */
+
+@layer base {
+  :root {
+    /* Brand — the cedar of Lebanon, as a deep evergreen. */
+    --cedar-50: 242 247 244;
+    --cedar-100: 223 235 228;
+    --cedar-200: 191 216 201;
+    --cedar-300: 148 190 167;
+    --cedar-400: 98 156 129;
+    --cedar-500: 63 127 98;
+    --cedar-600: 44 102 77;
+    --cedar-700: 33 81 62;
+    --cedar-800: 22 61 47;
+    --cedar-900: 14 44 34;
+    --cedar-950: 7 26 20;
+
+    /* Accent — terracotta: Lebanese soil, rooftop tile, brick dust. */
+    --ember-50: 253 244 239;
+    --ember-100: 250 229 216;
+    --ember-200: 244 199 172;
+    --ember-300: 235 164 124;
+    --ember-400: 224 126 78;
+    --ember-500: 212 98 42;
+    --ember-600: 185 77 29;
+    --ember-700: 151 61 24;
+    --ember-800: 122 50 22;
+    --ember-900: 99 43 22;
+
+    /* Neutrals — limestone. */
+    --sand-50: 251 249 245;
+    --sand-100: 245 241 233;
+    --sand-200: 234 227 214;
+    --sand-300: 217 207 188;
+    --sand-400: 190 176 154;
+    --sand-500: 158 142 119;
+    --sand-600: 126 112 92;
+    --sand-700: 95 84 70;
+    --sand-800: 64 57 49;
+    --sand-900: 38 34 29;
+    --sand-950: 23 21 15;
+
+    /* Semantic surfaces — light theme. */
+    --surface: 251 249 245;
+    --surface-raised: 255 255 255;
+    --surface-sunken: 245 241 233;
+    --surface-inverse: 7 26 20;
+
+    --content: 26 23 19;
+    --content-muted: 95 84 70;
+    --content-subtle: 148 135 116;
+    --content-inverse: 251 249 245;
+
+    --line: 232 226 214;
+    --line-strong: 212 203 187;
+
+    --success: 44 102 77;
+    --warning: 181 122 20;
+    --danger: 174 45 38;
+    --info: 32 87 133;
+
+    --header-height: 4.5rem;
+  }
+
+  .dark {
+    --surface: 11 15 13;
+    --surface-raised: 19 25 21;
+    --surface-sunken: 7 10 8;
+    --surface-inverse: 245 241 233;
+
+    --content: 238 236 229;
+    --content-muted: 174 178 168;
+    --content-subtle: 128 134 124;
+    --content-inverse: 11 15 13;
+
+    --line: 38 46 41;
+    --line-strong: 58 68 60;
+
+    --cedar-700: 96 154 127;
+    --cedar-800: 63 127 98;
+
+    --success: 110 178 143;
+    --warning: 214 163 68;
+    --danger: 226 110 102;
+    --info: 116 173 219;
+  }
+
+  * {
+    border-color: rgb(var(--line));
+  }
+
+  html {
+    scroll-behavior: smooth;
+    -webkit-text-size-adjust: 100%;
+    scroll-padding-top: calc(var(--header-height) + 1.5rem);
+  }
+
+  body {
+    background-color: rgb(var(--surface));
+    color: rgb(var(--content));
+    font-family: var(--font-sans), system-ui, sans-serif;
+    font-feature-settings: 'kern', 'liga', 'calt';
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* Arabic needs its own face and a little more line height to stay legible
+     at the same optical size as the Latin text. */
+  [dir='rtl'] body,
+  [lang='ar'] body {
+    font-family: var(--font-arabic), var(--font-sans), sans-serif;
+    line-height: 1.85;
+  }
+
+  [dir='rtl'] .font-display,
+  [lang='ar'] .font-display {
+    font-family: var(--font-arabic), var(--font-display), serif;
+    font-weight: 700;
+    letter-spacing: 0;
+  }
+
+  h1, h2, h3, h4 {
+    text-wrap: balance;
+  }
+
+  p {
+    text-wrap: pretty;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--ember-500));
+    outline-offset: 3px;
+    border-radius: 2px;
+  }
+
+  ::selection {
+    background-color: rgb(var(--ember-500) / 0.24);
+    color: rgb(var(--content));
+  }
+
+  /* Respect the operating-system preference: everything that moves is either
+     switched off or reduced to a fade. */
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+/* ==========================================================================
+   Components
+   ========================================================================== */
+
+@layer components {
+  .container-page {
+    @apply mx-auto w-full max-w-[1440px] px-5 sm:px-8 lg:px-12;
+  }
+
+  .container-prose {
+    @apply mx-auto w-full max-w-[68ch] px-5 sm:px-8;
+  }
+
+  /* The thin rule used between sections — a hairline, not a border. */
+  .hairline {
+    @apply border-line border-t;
+  }
+
+  .eyebrow {
+    @apply text-2xs font-semibold uppercase tracking-[0.18em] text-ember-600;
+  }
+
+  .dark .eyebrow {
+    @apply text-ember-400;
+  }
+
+  /* --- Buttons --- */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold
+           transition-all duration-200 ease-entrance
+           disabled:pointer-events-none disabled:opacity-50;
+  }
+
+  .btn-primary {
+    @apply btn bg-cedar-900 text-sand-50 shadow-soft
+           hover:-translate-y-0.5 hover:bg-cedar-800 hover:shadow-lift active:translate-y-0;
+  }
+
+  .dark .btn-primary {
+    @apply bg-cedar-500 text-cedar-950 hover:bg-cedar-400;
+  }
+
+  .btn-accent {
+    @apply btn bg-ember-500 text-white shadow-soft
+           hover:-translate-y-0.5 hover:bg-ember-600 hover:shadow-lift active:translate-y-0;
+  }
+
+  .btn-outline {
+    @apply btn border border-line-strong bg-transparent text-content
+           hover:border-cedar-700 hover:bg-cedar-900 hover:text-sand-50;
+  }
+
+  .dark .btn-outline:hover {
+    @apply border-cedar-400 bg-cedar-500 text-cedar-950;
+  }
+
+  .btn-ghost {
+    @apply btn px-4 text-content-muted hover:bg-surface-sunken hover:text-content;
+  }
+
+  .btn-sm {
+    @apply px-4 py-2 text-xs;
+  }
+
+  /* --- Surfaces --- */
+  .card {
+    @apply rounded-3xl border border-line bg-surface-raised transition-all duration-300 ease-entrance;
+  }
+
+  .card-interactive {
+    @apply card hover:-translate-y-1 hover:border-line-strong hover:shadow-lift;
+  }
+
+  .badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-line px-3 py-1
+           text-2xs font-semibold uppercase tracking-wider text-content-muted;
+  }
+
+  /* --- Forms --- */
+  .field-label {
+    @apply mb-2 block text-sm font-medium text-content;
+  }
+
+  .field-input {
+    @apply w-full rounded-xl border border-line bg-surface-raised px-4 py-3 text-base text-content
+           placeholder:text-content-subtle
+           transition-colors duration-150
+           focus:border-cedar-600 focus:outline-none focus:ring-4 focus:ring-cedar-600/10
+           disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .field-error {
+    @apply mt-1.5 text-sm text-danger;
+  }
+
+  .field-help {
+    @apply mt-1.5 text-sm text-content-subtle;
+  }
+
+  /* --- Long-form content --- */
+  .rich-text {
+    @apply prose prose-hda max-w-none
+           prose-headings:font-display prose-headings:tracking-tight
+           prose-h2:mt-14 prose-h2:text-3xl
+           prose-h3:mt-10 prose-h3:text-2xl
+           prose-p:leading-relaxed
+           prose-a:font-medium prose-a:underline prose-a:decoration-ember-400 prose-a:decoration-2 prose-a:underline-offset-4
+           hover:prose-a:decoration-ember-600
+           prose-blockquote:border-s-4 prose-blockquote:border-e-0 prose-blockquote:not-italic
+           prose-blockquote:font-display prose-blockquote:text-xl
+           prose-img:rounded-2xl
+           prose-li:marker:text-ember-500;
+  }
+}
+
+/* ==========================================================================
+   Utilities
+   ========================================================================== */
+
+@layer utilities {
+  /* Scroll-reveal. Elements start hidden and are unhidden by an
+     IntersectionObserver that flips `data-revealed`. Anything server-rendered
+     without JavaScript is shown by the `no-js` rule below, so content is never
+     trapped behind a script that failed to load. */
+  [data-reveal] {
+    opacity: 0;
+    transform: translate3d(0, 1.75rem, 0);
+    transition:
+      opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+
+  [data-reveal][data-revealed='true'] {
+    opacity: 1;
+    transform: none;
+  }
+
+  .no-js [data-reveal] {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-reveal] {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .text-gradient {
+    @apply bg-gradient-to-br from-cedar-800 via-cedar-700 to-ember-600 bg-clip-text text-transparent;
+  }
+
+  .dark .text-gradient {
+    @apply from-cedar-200 via-cedar-300 to-ember-300;
+  }
+
+  /* A soft, off-centre glow behind hero sections. */
+  .glow-cedar {
+    background-image:
+      radial-gradient(60rem 40rem at 15% -10%, rgb(var(--cedar-300) / 0.35), transparent 60%),
+      radial-gradient(45rem 35rem at 95% 10%, rgb(var(--ember-300) / 0.28), transparent 60%);
+  }
+
+  .dark .glow-cedar {
+    background-image:
+      radial-gradient(60rem 40rem at 15% -10%, rgb(var(--cedar-600) / 0.28), transparent 60%),
+      radial-gradient(45rem 35rem at 95% 10%, rgb(var(--ember-700) / 0.22), transparent 60%);
+  }
+
+  /* Fine paper grain. Kept as an inline SVG so it costs no extra request and
+     is unaffected by the CSP's image rules. */
+  .grain::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='140' height='140' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  .mask-fade-r {
+    mask-image: linear-gradient(to right, transparent, black 8%, black 92%, transparent);
+  }
+
+  /* Hides visually while keeping the text available to screen readers. */
+  .sr-only-focusable:not(:focus):not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border-width: 0;
+  }
+
+  .scrollbar-none {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Logical-property helpers so the same class works in Arabic without a
+     mirrored stylesheet. */
+  .border-s-4 { border-inline-start-width: 4px; }
+  .border-e-0 { border-inline-end-width: 0; }
+  .ps-0 { padding-inline-start: 0; }
+  .pe-0 { padding-inline-end: 0; }
+}
+
+/* Print: strip the chrome, keep the words. */
+@media print {
+  header, footer, nav, .no-print { display: none !important; }
+  body { background: white; color: black; }
+  a[href^='http']::after { content: ' (' attr(href) ')'; font-size: 0.75em; }
+}

@@ -1,0 +1,991 @@
+// ---------------------------------------------------------------------------
+// Human's Duty Association — data model
+//
+// Conventions used throughout this schema:
+//
+//  * Translatable text is stored as a JSON object keyed by locale, e.g.
+//    {"en":"Emergency Relief","ar":"الإغاثة الطارئة","fr":"Aide d'urgence"}.
+//    It is typed as `String` rather than `Json` so the schema runs unchanged on
+//    SQLite, MySQL and PostgreSQL. Read/write it through the helpers in
+//    `src/lib/i18n/localized.ts` — never parse it inline.
+//
+//  * List-valued columns (tags, gallery ids, SDG numbers) are JSON arrays
+//    encoded as `String`, for the same portability reason.
+//
+//  * Status/kind columns are `String` with the allowed values enumerated in
+//    `src/lib/constants.ts` and enforced by Zod at the API boundary. Prisma
+//    enums are unavailable on SQLite, and validating in one place keeps the
+//    admin UI, the public API and the seed script in agreement.
+//
+// To deploy on PostgreSQL, change the datasource provider below to
+// "postgresql" and point DATABASE_URL at the cluster; no model changes needed.
+// ---------------------------------------------------------------------------
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// ===========================================================================
+// Identity, access control and security
+// ===========================================================================
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  passwordHash String
+  name         String
+  // Role: OWNER | ADMIN | EDITOR | AUTHOR | MODERATOR | VIEWER
+  role         String  @default("VIEWER")
+  jobTitle     String? // LocalizedString JSON
+  bio          String? // LocalizedString JSON
+  phone        String?
+  locale       String  @default("en")
+
+  avatarId String?
+  avatar   Media?  @relation("UserAvatar", fields: [avatarId], references: [id], onDelete: SetNull)
+
+  isActive          Boolean   @default(true)
+  mustChangePassword Boolean  @default(false)
+  lastLoginAt       DateTime?
+  lastLoginIp       String?
+  failedAttempts    Int       @default(0)
+  lockedUntil       DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  sessions       Session[]
+  resetTokens    PasswordResetToken[]
+  auditLogs      AuditLog[]
+  posts          Post[]               @relation("PostAuthor")
+  uploads        Media[]              @relation("MediaUploader")
+  revisions      Revision[]
+  handledMessages ContactMessage[]    @relation("MessageHandler")
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  // SHA-256 of the session token. The raw token only ever lives in the cookie.
+  tokenHash String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  ip        String?
+  userAgent String?
+  expiresAt DateTime
+  revokedAt DateTime?
+  lastSeenAt DateTime @default(now())
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model PasswordResetToken {
+  id        String    @id @default(cuid())
+  tokenHash String    @unique
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
+}
+
+model LoginAttempt {
+  id        String   @id @default(cuid())
+  email     String
+  ip        String?
+  success   Boolean  @default(false)
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([email, createdAt])
+  @@index([ip, createdAt])
+}
+
+model AuditLog {
+  id       String  @id @default(cuid())
+  userId   String?
+  user     User?   @relation(fields: [userId], references: [id], onDelete: SetNull)
+  actorLabel String? // preserved even if the user is later deleted
+
+  // CREATE | UPDATE | DELETE | PUBLISH | UNPUBLISH | LOGIN | LOGOUT | ...
+  action   String
+  entity   String
+  entityId String?
+  summary  String?
+  // JSON diff: {"before":{...},"after":{...}}
+  changes  String?
+  ip        String?
+  userAgent String?
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId])
+  @@index([userId])
+  @@index([createdAt])
+}
+
+model Revision {
+  id       String @id @default(cuid())
+  entity   String
+  entityId String
+  // Full JSON snapshot of the record at save time.
+  data     String
+  note     String?
+  userId   String?
+  user     User?  @relation(fields: [userId], references: [id], onDelete: SetNull)
+  createdAt DateTime @default(now())
+
+  @@index([entity, entityId, createdAt])
+}
+
+model RateLimit {
+  id        String   @id @default(cuid())
+  bucket    String   @unique
+  count     Int      @default(0)
+  expiresAt DateTime
+
+  @@index([expiresAt])
+}
+
+// ===========================================================================
+// Media library
+// ===========================================================================
+
+model Media {
+  id       String @id @default(cuid())
+  filename String
+  // Public URL, e.g. /uploads/2024/05/relief-convoy-a1b2.jpg
+  url      String @unique
+  mimeType String
+  size     Int
+  width    Int?
+  height   Int?
+  // Tiny base64 preview used for `placeholder="blur"`.
+  blurDataUrl String?
+  // JSON map of generated sizes: {"thumb":"/uploads/…-320.webp", …}
+  variants String?
+  folder   String  @default("general")
+  alt      String? // LocalizedString JSON — required for images before publish
+  caption  String? // LocalizedString JSON
+  credit   String?
+  checksum String?
+
+  uploadedById String?
+  uploadedBy   User?   @relation("MediaUploader", fields: [uploadedById], references: [id], onDelete: SetNull)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userAvatars  User[]        @relation("UserAvatar")
+  postCovers   Post[]        @relation("PostCover")
+  programCovers Program[]    @relation("ProgramCover")
+  projectCovers Project[]    @relation("ProjectCover")
+  eventCovers  Event[]       @relation("EventCover")
+  albumCovers  Album[]       @relation("AlbumCover")
+  albumImages  AlbumImage[]
+  teamPhotos   TeamMember[]  @relation("TeamPhoto")
+  partnerLogos Partner[]     @relation("PartnerLogo")
+  testimonialPhotos Testimonial[] @relation("TestimonialPhoto")
+  milestoneImages Milestone[] @relation("MilestoneImage")
+  pageCovers   Page[]        @relation("PageCover")
+  resourceFiles Resource[]   @relation("ResourceFile")
+  resourceCovers Resource[]  @relation("ResourceCover")
+  applicationCvs JobApplication[] @relation("ApplicationCv")
+
+  @@index([folder])
+  @@index([mimeType])
+  @@index([createdAt])
+}
+
+// ===========================================================================
+// Taxonomy
+// ===========================================================================
+
+model Category {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String  // LocalizedString JSON
+  description String? // LocalizedString JSON
+  // POST | PROJECT | RESOURCE | EVENT
+  kind        String  @default("POST")
+  color       String? @default("#0E3B2E")
+  icon        String?
+  order       Int     @default(0)
+
+  parentId String?
+  parent   Category?  @relation("CategoryTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Category[] @relation("CategoryTree")
+
+  metaTitle       String?
+  metaDescription String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  posts     Post[]
+  resources Resource[]
+
+  @@index([kind, order])
+}
+
+model Tag {
+  id    String @id @default(cuid())
+  slug  String @unique
+  name  String // LocalizedString JSON
+  posts PostTag[]
+
+  createdAt DateTime @default(now())
+}
+
+model PostTag {
+  postId String
+  tagId  String
+  post   Post @relation(fields: [postId], references: [id], onDelete: Cascade)
+  tag    Tag  @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([postId, tagId])
+  @@index([tagId])
+}
+
+// ===========================================================================
+// Editorial content
+// ===========================================================================
+
+model Post {
+  id      String @id @default(cuid())
+  slug    String @unique
+  // NEWS | STORY | BLOG | PRESS
+  kind    String @default("NEWS")
+  title   String // LocalizedString JSON
+  excerpt String // LocalizedString JSON
+  body    String // LocalizedString JSON (HTML)
+
+  coverId String?
+  cover   Media?  @relation("PostCover", fields: [coverId], references: [id], onDelete: SetNull)
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  authorId String?
+  author   User?   @relation("PostAuthor", fields: [authorId], references: [id], onDelete: SetNull)
+  // Byline shown when the author is not a system user (e.g. a field volunteer).
+  bylineOverride String?
+
+  // DRAFT | REVIEW | SCHEDULED | PUBLISHED | ARCHIVED
+  status      String    @default("DRAFT")
+  publishedAt DateTime?
+  featured    Boolean   @default(false)
+  pinned      Boolean   @default(false)
+  readingMinutes Int    @default(3)
+  views       Int       @default(0)
+  location    String?
+  // JSON array of related Project ids
+  relatedProjectIds String?
+
+  metaTitle       String? // LocalizedString JSON
+  metaDescription String? // LocalizedString JSON
+  ogImageId       String?
+  canonicalUrl    String?
+  noindex         Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tags PostTag[]
+
+  @@index([kind, status, publishedAt])
+  @@index([status, publishedAt])
+  @@index([featured])
+  @@index([categoryId])
+}
+
+model Program {
+  id      String @id @default(cuid())
+  slug    String @unique
+  title   String // LocalizedString JSON
+  tagline String // LocalizedString JSON
+  summary String // LocalizedString JSON
+  body    String // LocalizedString JSON (HTML)
+  // Named icon from src/components/icons — e.g. "shelter", "water", "education"
+  icon    String @default("hands")
+  color   String @default("#0E3B2E")
+
+  coverId String?
+  cover   Media?  @relation("ProgramCover", fields: [coverId], references: [id], onDelete: SetNull)
+
+  // JSON array: [{"label":{"en":…},"value":"14,200","unit":"people"}]
+  highlights String?
+  // JSON array of UN Sustainable Development Goal numbers, e.g. [1,2,6]
+  sdgs       String?
+
+  status  String @default("PUBLISHED")
+  order   Int    @default(0)
+  featured Boolean @default(false)
+
+  metaTitle       String?
+  metaDescription String?
+  noindex         Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  projects     Project[]
+  donations    Donation[]
+  testimonials Testimonial[]
+
+  @@index([status, order])
+}
+
+model Project {
+  id      String @id @default(cuid())
+  slug    String @unique
+  title   String // LocalizedString JSON
+  summary String // LocalizedString JSON
+  body    String // LocalizedString JSON (HTML)
+
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+
+  coverId String?
+  cover   Media?  @relation("ProjectCover", fields: [coverId], references: [id], onDelete: SetNull)
+  // JSON array of Media ids
+  galleryIds String?
+
+  // PLANNED | ONGOING | COMPLETED | SUSPENDED
+  phase     String    @default("ONGOING")
+  startDate DateTime?
+  endDate   DateTime?
+
+  budget       Float?
+  currency     String  @default("USD")
+  beneficiaries Int    @default(0)
+  // Lebanese governorate key — see GOVERNORATES in src/lib/constants.ts
+  governorate  String?
+  district     String?
+  locationLabel String? // LocalizedString JSON
+  latitude     Float?
+  longitude    Float?
+
+  // JSON arrays
+  donorNames  String?
+  partnerIds  String?
+  sdgs        String?
+  outcomes    String? // [{"label":{…},"value":"…"}]
+
+  status   String  @default("PUBLISHED")
+  featured Boolean @default(false)
+  order    Int     @default(0)
+
+  metaTitle       String?
+  metaDescription String?
+  noindex         Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, phase])
+  @@index([programId])
+  @@index([governorate])
+  @@index([featured])
+}
+
+model Event {
+  id      String @id @default(cuid())
+  slug    String @unique
+  title   String // LocalizedString JSON
+  summary String // LocalizedString JSON
+  body    String // LocalizedString JSON (HTML)
+
+  coverId String?
+  cover   Media?  @relation("EventCover", fields: [coverId], references: [id], onDelete: SetNull)
+
+  startAt  DateTime
+  endAt    DateTime?
+  timezone String   @default("Asia/Beirut")
+
+  isOnline        Boolean @default(false)
+  onlineUrl       String?
+  venueName       String? // LocalizedString JSON
+  address         String? // LocalizedString JSON
+  governorate     String?
+  latitude        Float?
+  longitude       Float?
+
+  capacity        Int?
+  registrationUrl String?
+  registrationOpen Boolean @default(true)
+  price           Float?  @default(0)
+  currency        String  @default("USD")
+
+  // FORUM | TRAINING | FUNDRAISER | CAMPAIGN | VOLUNTEER_DAY | CONFERENCE
+  kind     String  @default("CAMPAIGN")
+  status   String  @default("PUBLISHED")
+  featured Boolean @default(false)
+
+  metaTitle       String?
+  metaDescription String?
+  noindex         Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  registrations EventRegistration[]
+
+  @@index([status, startAt])
+  @@index([featured])
+}
+
+model EventRegistration {
+  id      String @id @default(cuid())
+  eventId String
+  event   Event  @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  name         String
+  email        String
+  phone        String?
+  organization String?
+  attendees    Int     @default(1)
+  notes        String?
+  // NEW | CONFIRMED | WAITLIST | CANCELLED | ATTENDED
+  status       String  @default("NEW")
+  ip           String?
+  createdAt    DateTime @default(now())
+
+  @@index([eventId, status])
+  @@unique([eventId, email])
+}
+
+// ===========================================================================
+// Gallery
+// ===========================================================================
+
+model Album {
+  id          String @id @default(cuid())
+  slug        String @unique
+  title       String // LocalizedString JSON
+  description String? // LocalizedString JSON
+  takenOn     DateTime?
+  location    String? // LocalizedString JSON
+
+  coverId String?
+  cover   Media?  @relation("AlbumCover", fields: [coverId], references: [id], onDelete: SetNull)
+
+  status   String  @default("PUBLISHED")
+  featured Boolean @default(false)
+  order    Int     @default(0)
+
+  metaTitle       String?
+  metaDescription String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  images AlbumImage[]
+
+  @@index([status, order])
+}
+
+model AlbumImage {
+  id      String @id @default(cuid())
+  albumId String
+  album   Album  @relation(fields: [albumId], references: [id], onDelete: Cascade)
+  mediaId String
+  media   Media  @relation(fields: [mediaId], references: [id], onDelete: Cascade)
+  caption String? // LocalizedString JSON
+  order   Int     @default(0)
+
+  @@unique([albumId, mediaId])
+  @@index([albumId, order])
+}
+
+// ===========================================================================
+// People and relationships
+// ===========================================================================
+
+model TeamMember {
+  id     String @id @default(cuid())
+  slug   String @unique
+  name   String // LocalizedString JSON
+  role   String // LocalizedString JSON
+  bio    String? // LocalizedString JSON
+
+  photoId String?
+  photo   Media?  @relation("TeamPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+
+  // LEADERSHIP | BOARD | PROGRAMS | OPERATIONS | FINANCE | COMMUNICATIONS | FIELD | ADVISORY
+  department String  @default("PROGRAMS")
+  isBoard    Boolean @default(false)
+  email      String?
+  phone      String?
+  linkedin   String?
+  order      Int     @default(0)
+  status     String  @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([department, order])
+  @@index([status])
+}
+
+model Partner {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  description String? // LocalizedString JSON
+  url         String?
+  // DONOR | UN_AGENCY | INSTITUTIONAL | IMPLEMENTING | CORPORATE | ACADEMIC | NETWORK
+  kind        String  @default("IMPLEMENTING")
+
+  logoId String?
+  logo   Media?  @relation("PartnerLogo", fields: [logoId], references: [id], onDelete: SetNull)
+
+  order    Int     @default(0)
+  featured Boolean @default(false)
+  status   String  @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kind, order])
+}
+
+model Testimonial {
+  id         String @id @default(cuid())
+  quote      String // LocalizedString JSON
+  authorName String
+  authorRole String? // LocalizedString JSON
+
+  photoId String?
+  photo   Media?  @relation("TestimonialPhoto", fields: [photoId], references: [id], onDelete: SetNull)
+
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+
+  order    Int     @default(0)
+  featured Boolean @default(false)
+  status   String  @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Milestone {
+  id          String @id @default(cuid())
+  year        Int
+  month       Int?
+  title       String // LocalizedString JSON
+  description String // LocalizedString JSON
+
+  imageId String?
+  image   Media?  @relation("MilestoneImage", fields: [imageId], references: [id], onDelete: SetNull)
+
+  order  Int    @default(0)
+  status String @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([year, order])
+}
+
+model ImpactMetric {
+  id    String @id @default(cuid())
+  key   String @unique
+  label String // LocalizedString JSON
+  value Float
+  // "people", "USD", "schools", "%", …
+  unit   String?
+  prefix String?
+  suffix String?
+  icon   String?
+  // Groups metrics into rows on the impact page: HEADLINE | PROGRAM | FINANCE
+  group  String @default("HEADLINE")
+  year   Int?
+  note   String? // LocalizedString JSON
+  order  Int    @default(0)
+  status String @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([group, order])
+}
+
+// ===========================================================================
+// Static pages, FAQs and downloadable resources
+// ===========================================================================
+
+model Page {
+  id    String @id @default(cuid())
+  slug  String @unique
+  title String // LocalizedString JSON
+  // Short intro rendered under the page title.
+  lead  String? // LocalizedString JSON
+  body  String  // LocalizedString JSON (HTML)
+
+  coverId String?
+  cover   Media?  @relation("PageCover", fields: [coverId], references: [id], onDelete: SetNull)
+
+  // default | legal | wide | landing
+  template String @default("default")
+
+  parentId String?
+  parent   Page?   @relation("PageTree", fields: [parentId], references: [id], onDelete: SetNull)
+  children Page[]  @relation("PageTree")
+
+  status  String  @default("PUBLISHED")
+  order   Int     @default(0)
+
+  metaTitle       String? // LocalizedString JSON
+  metaDescription String? // LocalizedString JSON
+  noindex         Boolean @default(false)
+  changefreq      String  @default("monthly")
+  priority        Float   @default(0.5)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, order])
+}
+
+model Faq {
+  id       String @id @default(cuid())
+  question String // LocalizedString JSON
+  answer   String // LocalizedString JSON
+  // GENERAL | DONATIONS | VOLUNTEERING | PROGRAMS | GOVERNANCE
+  topic    String @default("GENERAL")
+  order    Int    @default(0)
+  status   String @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([topic, order])
+}
+
+model Resource {
+  id          String @id @default(cuid())
+  slug        String @unique
+  title       String // LocalizedString JSON
+  description String? // LocalizedString JSON
+
+  fileId String?
+  file   Media?  @relation("ResourceFile", fields: [fileId], references: [id], onDelete: SetNull)
+  coverId String?
+  cover   Media?  @relation("ResourceCover", fields: [coverId], references: [id], onDelete: SetNull)
+  externalUrl String?
+
+  categoryId String?
+  category   Category? @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+
+  // ANNUAL_REPORT | FINANCIAL | POLICY | RESEARCH | NEWSLETTER | FACTSHEET | MEDIA_KIT
+  kind      String @default("ANNUAL_REPORT")
+  year      Int?
+  language  String @default("en")
+  downloads Int    @default(0)
+  status    String @default("PUBLISHED")
+  featured  Boolean @default(false)
+  order     Int    @default(0)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([kind, year])
+}
+
+// ===========================================================================
+// Careers and volunteering
+// ===========================================================================
+
+model Job {
+  id    String @id @default(cuid())
+  slug  String @unique
+  title String // LocalizedString JSON
+  // Free text so new departments do not require a migration.
+  department String @default("Programs")
+  // FULL_TIME | PART_TIME | CONTRACT | CONSULTANCY | INTERNSHIP | VOLUNTEER
+  employment String @default("FULL_TIME")
+  // ON_SITE | HYBRID | REMOTE
+  workMode   String @default("ON_SITE")
+  location   String // LocalizedString JSON
+  governorate String?
+
+  description     String  // LocalizedString JSON (HTML)
+  responsibilities String? // LocalizedString JSON (HTML list)
+  requirements    String? // LocalizedString JSON (HTML list)
+  benefits        String? // LocalizedString JSON (HTML list)
+
+  salaryMin Float?
+  salaryMax Float?
+  currency  String  @default("USD")
+  salaryPeriod String @default("MONTH")
+
+  deadline  DateTime?
+  startDate DateTime?
+  status    String    @default("PUBLISHED")
+  featured  Boolean   @default(false)
+
+  metaTitle       String?
+  metaDescription String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  applications JobApplication[]
+
+  @@index([status, deadline])
+}
+
+model JobApplication {
+  id    String @id @default(cuid())
+  jobId String
+  job   Job    @relation(fields: [jobId], references: [id], onDelete: Cascade)
+
+  name        String
+  email       String
+  phone       String?
+  cvId        String?
+  cv          Media?  @relation("ApplicationCv", fields: [cvId], references: [id], onDelete: SetNull)
+  cvUrl       String?
+  coverLetter String?
+  portfolioUrl String?
+  // NEW | SCREENING | INTERVIEW | OFFER | HIRED | REJECTED | WITHDRAWN
+  status      String  @default("NEW")
+  internalNotes String?
+  ip          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([jobId, status])
+  @@index([status, createdAt])
+}
+
+model VolunteerApplication {
+  id           String  @id @default(cuid())
+  name         String
+  email        String
+  phone        String
+  dateOfBirth  DateTime?
+  governorate  String?
+  city         String?
+  occupation   String?
+  // JSON arrays
+  interests    String?
+  skills       String?
+  languages    String?
+  availability String?
+  motivation   String
+  hasExperience Boolean @default(false)
+  experienceNote String?
+  // NEW | REVIEWING | INTERVIEW | ACCEPTED | ACTIVE | DECLINED | INACTIVE
+  status       String  @default("NEW")
+  internalNotes String?
+  consentGiven Boolean @default(true)
+  ip           String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+// ===========================================================================
+// Inbound communication
+// ===========================================================================
+
+model ContactMessage {
+  id      String  @id @default(cuid())
+  name    String
+  email   String
+  phone   String?
+  organization String?
+  subject String
+  message String
+  // GENERAL | PARTNERSHIP | MEDIA | DONATION | VOLUNTEER | COMPLAINT | OTHER
+  topic   String  @default("GENERAL")
+  // NEW | READ | IN_PROGRESS | ANSWERED | SPAM | CLOSED
+  status  String  @default("NEW")
+
+  handledById String?
+  handledBy   User?   @relation("MessageHandler", fields: [handledById], references: [id], onDelete: SetNull)
+  internalNotes String?
+
+  ip        String?
+  userAgent String?
+  locale    String @default("en")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([topic])
+}
+
+model Subscriber {
+  id     String @id @default(cuid())
+  email  String @unique
+  name   String?
+  locale String @default("en")
+  // PENDING | ACTIVE | UNSUBSCRIBED | BOUNCED
+  status String @default("PENDING")
+  // Double opt-in / unsubscribe token (hashed).
+  tokenHash   String?  @unique
+  confirmedAt DateTime?
+  unsubscribedAt DateTime?
+  source      String   @default("website")
+  ip          String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status])
+}
+
+// ===========================================================================
+// Fundraising
+// ===========================================================================
+
+model Donation {
+  id        String @id @default(cuid())
+  reference String @unique
+
+  donorName String?
+  email     String?
+  phone     String?
+  country   String?
+  isAnonymous Boolean @default(false)
+
+  amount   Float
+  currency String @default("USD")
+  // ONE_TIME | MONTHLY | QUARTERLY | ANNUAL
+  frequency String @default("ONE_TIME")
+  // CARD | BANK_TRANSFER | WHISH | OMT | CASH | IN_KIND | OTHER
+  method    String @default("BANK_TRANSFER")
+
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+  designation String? // free-text earmark when no program is selected
+
+  // PLEDGED | PENDING | COMPLETED | FAILED | REFUNDED | CANCELLED
+  status     String  @default("PLEDGED")
+  gatewayRef String?
+  receiptNo  String?
+  message    String?
+  wantsReceipt Boolean @default(true)
+  internalNotes String?
+  ip         String?
+  locale     String  @default("en")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, createdAt])
+  @@index([programId])
+}
+
+// ===========================================================================
+// Site configuration
+// ===========================================================================
+
+model Setting {
+  key   String @id
+  // JSON-encoded value; `type` tells the admin UI which control to render.
+  value String
+  // string | text | localized | number | boolean | json | media | color
+  type  String @default("string")
+  group String @default("general")
+  label String @default("")
+  hint  String?
+  order Int    @default(0)
+
+  updatedAt DateTime @updatedAt
+}
+
+model NavigationItem {
+  id    String @id @default(cuid())
+  label String // LocalizedString JSON
+  href  String
+  // HEADER | FOOTER_PROGRAMS | FOOTER_ABOUT | FOOTER_ENGAGE | LEGAL | TOPBAR
+  location String @default("HEADER")
+
+  parentId String?
+  parent   NavigationItem?  @relation("NavTree", fields: [parentId], references: [id], onDelete: Cascade)
+  children NavigationItem[] @relation("NavTree")
+
+  description String? // LocalizedString JSON — shown in mega-menu panels
+  icon      String?
+  order     Int     @default(0)
+  visible   Boolean @default(true)
+  newTab    Boolean @default(false)
+  highlight Boolean @default(false)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([location, order])
+}
+
+model Announcement {
+  id      String @id @default(cuid())
+  message String // LocalizedString JSON
+  href    String?
+  linkLabel String? // LocalizedString JSON
+  // info | urgent | success
+  level   String @default("info")
+  startsAt DateTime?
+  endsAt   DateTime?
+  active   Boolean @default(true)
+  dismissible Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model Redirect {
+  id          String  @id @default(cuid())
+  source      String  @unique
+  destination String
+  permanent   Boolean @default(true)
+  hits        Int     @default(0)
+  note        String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PageView {
+  id        String   @id @default(cuid())
+  path      String
+  locale    String   @default("en")
+  referrer  String?
+  // Daily-rotating hash of IP + UA. Not reversible; used only for unique counts.
+  visitorHash String?
+  country   String?
+  createdAt DateTime @default(now())
+
+  @@index([path, createdAt])
+  @@index([createdAt])
+}
+
+model SearchQuery {
+  id        String   @id @default(cuid())
+  term      String
+  locale    String   @default("en")
+  results   Int      @default(0)
+  createdAt DateTime @default(now())
+
+  @@index([term])
+}
