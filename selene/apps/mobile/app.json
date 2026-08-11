@@ -1,0 +1,32 @@
+{
+  "expo": {
+    "name": "Selene",
+    "slug": "selene",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "scheme": "selene",
+    "userInterfaceStyle": "dark",
+    "backgroundColor": "#07080F",
+    "newArchEnabled": true,
+    "splash": {
+      "backgroundColor": "#07080F",
+      "resizeMode": "contain"
+    },
+    "ios": {
+      "supportsTablet": true,
+      "bundleIdentifier": "app.selene.cycle",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "app.selene.cycle",
+      "adaptiveIcon": {
+        "backgroundColor": "#07080F"
+      },
+      "edgeToEdgeEnabled": true
+    },
+    "plugins": ["expo-gl"],
+    "assetBundlePatterns": ["**/*"]
+  }
+}
