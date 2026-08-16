@@ -43,9 +43,20 @@ export async function uniqueSlug(
 
 // --- URLs ------------------------------------------------------------------
 
-/** Absolute site origin, without a trailing slash. */
+/**
+ * Absolute site origin, without a trailing slash.
+ *
+ * `SITE_URL` is checked first and is the one to set in production. It is a
+ * server-only variable, so it is read at *runtime* — which means one built
+ * image can be promoted from staging to production without a rebuild.
+ *
+ * `NEXT_PUBLIC_SITE_URL` is inlined at build time, so changing it later has no
+ * effect on an existing build. It remains as the fallback (and is what the
+ * client bundle sees, where `SITE_URL` resolves to undefined).
+ */
 export function siteUrl(): string {
   const raw =
+    process.env.SITE_URL ||
     process.env.NEXT_PUBLIC_SITE_URL ||
     (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : '') ||
     'http://localhost:3000'

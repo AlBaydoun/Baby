@@ -56,5 +56,5 @@ export async function sendMail(message: MailMessage): Promise<boolean> {
 
 /** Address that receives contact-form notifications. */
 export function contactInbox(): string {
-  return process.env.CONTACT_INBOX || process.env.SMTP_FROM || 'info@humansduty.org'
+  return process.env.CONTACT_INBOX || process.env.SMTP_FROM || 'info@humansduty.com'
 }

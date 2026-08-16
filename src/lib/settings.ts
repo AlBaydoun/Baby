@@ -129,7 +129,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'email',
     group: 'contact',
     order: 10,
-    default: 'info@humansduty.org',
+    default: 'info@humansduty.com',
   },
   {
     key: 'contact.pressEmail',
@@ -137,7 +137,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'email',
     group: 'contact',
     order: 20,
-    default: 'press@humansduty.org',
+    default: 'press@humansduty.com',
   },
   {
     key: 'contact.donationsEmail',
@@ -145,7 +145,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'email',
     group: 'contact',
     order: 30,
-    default: 'give@humansduty.org',
+    default: 'give@humansduty.com',
   },
   {
     key: 'contact.phone',

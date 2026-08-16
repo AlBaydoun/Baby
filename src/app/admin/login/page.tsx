@@ -44,7 +44,7 @@ export default async function LoginPage({
             It is duty.
           </p>
           <p className="mt-6 max-w-md leading-relaxed text-sand-300">
-            Content management for humansduty.org — programmes, projects, the newsroom, the inbox
+            Content management for humansduty.com — programmes, projects, the newsroom, the inbox
             and everything the public site is built from.
           </p>
         </div>

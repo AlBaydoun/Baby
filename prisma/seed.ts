@@ -43,7 +43,7 @@ async function main() {
   console.log('  ✓ settings')
 
   // ========================================================== Users ========
-  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@humansduty.org').toLowerCase()
+  const adminEmail = (process.env.SEED_ADMIN_EMAIL || 'admin@humansduty.com').toLowerCase()
   const adminPassword = process.env.SEED_ADMIN_PASSWORD || 'ChangeMe!2024'
   const passwordHash = await bcrypt.hash(adminPassword, 12)
 
@@ -63,9 +63,9 @@ async function main() {
   })
 
   const editor = await prisma.user.upsert({
-    where: { email: 'newsroom@humansduty.org' },
+    where: { email: 'newsroom@humansduty.com' },
     create: {
-      email: 'newsroom@humansduty.org',
+      email: 'newsroom@humansduty.com',
       name: 'Rana Khoury',
       passwordHash,
       role: 'EDITOR',
@@ -998,7 +998,7 @@ async function seedEditorial(editorId: string, ownerId: string) {
   const faqs = [
     { topic: 'DONATIONS', order: 1, question: loc('How much of my donation reaches programmes?', 'كم من تبرعي يصل إلى البرامج؟', 'Quelle part de mon don parvient aux programmes ?'), answer: html('92 cents of every dollar. Administration takes 5% and fundraising 3%. These figures come from the audited accounts, not from an internal estimate, and the full audit is published on our reports page.') },
     { topic: 'DONATIONS', order: 2, question: loc('Can I choose which programme my gift supports?', 'هل يمكنني اختيار البرنامج الذي يدعمه تبرعي؟', 'Puis-je choisir le programme que soutient mon don ?'), answer: html('Yes — the donation form lets you designate any of our six programmes. Undesignated gifts go where the need is greatest, which is usually where funding is hardest to raise.') },
-    { topic: 'DONATIONS', order: 3, question: loc('Will I receive a receipt?', 'هل سأتلقى إيصالاً؟', 'Recevrai-je un reçu ?'), answer: html('A receipt is issued for every gift on request. Tick the box on the donation form or email give@humansduty.org with your reference number.') },
+    { topic: 'DONATIONS', order: 3, question: loc('Will I receive a receipt?', 'هل سأتلقى إيصالاً؟', 'Recevrai-je un reçu ?'), answer: html('A receipt is issued for every gift on request. Tick the box on the donation form or email give@humansduty.com with your reference number.') },
     { topic: 'GOVERNANCE', order: 1, question: loc('Who audits your accounts?', 'من يدقّق حساباتكم؟', 'Qui audite vos comptes ?'), answer: html('Nassar &amp; Partners, Chartered Accountants, in Beirut. They are appointed by the board’s finance committee and the appointment is reviewed every three years.') },
     { topic: 'GOVERNANCE', order: 2, question: loc('Are you politically or religiously affiliated?', 'هل لديكم انتماء سياسي أو ديني؟', 'Avez-vous une affiliation politique ou religieuse ?'), answer: html('No. We allocate aid by assessed need alone and we accept no funding conditional on political or sectarian targeting. Every institutional donor is published.') },
     { topic: 'GOVERNANCE', order: 3, question: loc('How do I report a concern about your staff or volunteers?', 'كيف أبلّغ عن مخاوف بشأن موظفيكم أو متطوعيكم؟', 'Comment signaler une préoccupation concernant votre personnel ?'), answer: html('Call the safeguarding line on +961 3 911 220 at any hour, or contact our external safeguarding adviser directly. Reports can be made anonymously and are handled outside the programme management chain.') },
@@ -1027,12 +1027,12 @@ async function seedEditorial(editorId: string, ownerId: string) {
       title: loc('Privacy policy', 'سياسة الخصوصية', 'Politique de confidentialité'),
       lead: loc('What we collect, why, and how long we keep it.', 'ما نجمعه ولماذا وإلى متى نحتفظ به.', 'Ce que nous collectons, pourquoi et pour combien de temps.'),
       body: html(
-        'This policy covers humansduty.org and the data we hold about visitors, donors, volunteers and applicants.',
+        'This policy covers humansduty.com and the data we hold about visitors, donors, volunteers and applicants.',
         '<strong>What we collect.</strong> Only what you give us: the contents of a form you submit, and a rotating, non-reversible hash used to count unique visits. We run no third-party analytics or advertising trackers.',
         '<strong>Cookies.</strong> Two, both first-party: one remembers your language, one your colour theme. Neither identifies you.',
         '<strong>Beneficiary data</strong> is held separately from this website, under our data protection procedure, and is never published or shared with donors in identifiable form.',
         '<strong>Retention.</strong> Contact messages are kept for two years, job applications for one year after a recruitment closes, volunteer records for the duration of the placement plus two years.',
-        '<strong>Your rights.</strong> Write to info@humansduty.org to ask what we hold about you, to correct it, or to have it deleted.',
+        '<strong>Your rights.</strong> Write to info@humansduty.com to ask what we hold about you, to correct it, or to have it deleted.',
       ),
     },
     {
@@ -1071,7 +1071,7 @@ async function seedEditorial(editorId: string, ownerId: string) {
       title: loc('Complaints', 'الشكاوى', 'Réclamations'),
       lead: loc('If our work has failed you, we want to hear it directly.', 'إن أخفق عملنا في حقّك، نريد أن نسمع ذلك منك مباشرة.', 'Si notre action vous a fait défaut, nous voulons l’entendre directement.'),
       body: html(
-        'Complaints can be made in person at any field office, by phone on +961 1 371 420, by email to info@humansduty.org, or through the contact form on this site.',
+        'Complaints can be made in person at any field office, by phone on +961 1 371 420, by email to info@humansduty.com, or through the contact form on this site.',
         'We acknowledge every complaint within two working days and aim to resolve it within fifteen. If you are not satisfied with the outcome, you may escalate to the board’s chair, whose decision is final.',
         'Complaints about safeguarding follow a separate route and go directly to our external adviser.',
       ),

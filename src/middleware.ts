@@ -34,8 +34,41 @@ function hasLocalePrefix(pathname: string): boolean {
   return LOCALES.some((locale) => pathname === `/${locale}` || pathname.startsWith(`/${locale}/`))
 }
 
+/**
+ * The single hostname the site should be reachable at.
+ *
+ * `SITE_URL` wins because it is read at runtime; `NEXT_PUBLIC_SITE_URL` was
+ * frozen into the bundle when the app was built. Returns null when
+ * canonicalisation is switched off or the value is not a usable absolute URL.
+ */
+function canonicalHost(): string | null {
+  if (process.env.ENFORCE_CANONICAL_HOST !== 'true') return null
+
+  try {
+    const url = new URL(process.env.SITE_URL || process.env.NEXT_PUBLIC_SITE_URL || '')
+    // Redirecting everything to localhost would strand a real deployment.
+    if (url.hostname === 'localhost' || url.hostname === '127.0.0.1') return null
+    return url.host
+  } catch {
+    return null
+  }
+}
+
 export function middleware(request: NextRequest) {
   const { pathname, search } = request.nextUrl
+
+  // --- Canonical host ----------------------------------------------------
+  // Apex and www serving the same pages splits ranking signals between two
+  // addresses. One 308 to the chosen host consolidates them. The health probe
+  // is exempt so an uptime check against an internal hostname still answers.
+  const canonical = canonicalHost()
+  if (canonical && request.headers.get('host') !== canonical && pathname !== '/api/health') {
+    const url = request.nextUrl.clone()
+    url.host = canonical
+    url.protocol = 'https:'
+    url.port = ''
+    return NextResponse.redirect(url, 308)
+  }
 
   // --- Admin -------------------------------------------------------------
   if (pathname.startsWith('/admin')) {

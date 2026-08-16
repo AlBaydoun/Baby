@@ -40,6 +40,10 @@ export default async function Image() {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: 20 }}>
+          {/* The cedar mark is drawn as a path rather than typed as a glyph:
+              a non-Latin character sends the renderer looking for a font it
+              does not have, which means an outbound request on every render
+              and a broken mark whenever that request fails. */}
           <div
             style={{
               width: 64,
@@ -49,11 +53,11 @@ export default async function Image() {
               display: 'flex',
               alignItems: 'center',
               justifyContent: 'center',
-              fontSize: 40,
-              color: '#0B1A14',
             }}
           >
-            ▲
+            <svg width="38" height="38" viewBox="0 0 24 24" fill="#0B1A14">
+              <path d="M12 2.5 8.4 8h2L7.2 13h2.6L6 18.5h5.1V22h1.8v-3.5H18L14.2 13h2.6L13.6 8h2L12 2.5Z" />
+            </svg>
           </div>
           <div
             style={{
@@ -86,7 +90,7 @@ export default async function Image() {
           }}
         >
           <span>Emergency relief · Education · Health · Shelter · Livelihoods</span>
-          <span style={{ color: '#EBA47C' }}>humansduty.org</span>
+          <span style={{ color: '#EBA47C' }}>humansduty.com</span>
         </div>
       </div>
     ),

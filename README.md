@@ -42,7 +42,7 @@ Open <http://localhost:3000>. The admin is at
 <http://localhost:3000/admin/login>.
 
 The seed creates an owner account from `SEED_ADMIN_EMAIL` /
-`SEED_ADMIN_PASSWORD` (defaults `admin@humansduty.org` / `ChangeMe!2024`). It is
+`SEED_ADMIN_PASSWORD` (defaults `admin@humansduty.com` / `ChangeMe!2024`). It is
 flagged **must change password**, so the first sign-in sends you straight to the
 account screen to set your own.
 
@@ -291,19 +291,67 @@ Mutations require the `x-csrf-token` header matching the `hda_csrf` cookie.
 
 No model changes are needed — the schema avoids every SQLite-only construct.
 
+### Domain
+
+The site's domain is **humansduty.com**. It is not hard-coded anywhere — it
+comes from the environment and drives canonical tags, `hreflang` alternates, the
+sitemap, JSON-LD and absolute links in the RSS feed. Set it once per environment
+and everything follows.
+
+**Set `SITE_URL` in the build environment as well as the runtime one.** Most of
+the SEO output — canonical tags, `hreflang`, `robots.txt`, the sitemap, Open
+Graph URLs — is generated during `next build` and written into static files. A
+value supplied only at `next start` arrives too late to change any of it:
+
+```bash
+SITE_URL=https://humansduty.com npm run build
+SITE_URL=https://humansduty.com npm run start
+```
+
+`SITE_URL` is preferred over `NEXT_PUBLIC_SITE_URL` because it is a server-only
+variable, so the middleware and dynamic routes (the RSS feed, API handlers) read
+it fresh on every request. A `NEXT_PUBLIC_` value is inlined into the bundle at
+compile time and cannot be corrected afterwards at all. `SITE_URL` wins when
+both are set; `NEXT_PUBLIC_SITE_URL` remains the fallback and is fine for local
+development.
+
+**Pick apex or www and redirect the other.** Serving `humansduty.com` and
+`www.humansduty.com` as separate addresses splits ranking signals between them.
+Two ways to fix it, and doing both is fine:
+
+1. At the DNS/CDN layer, which is the cheapest — most registrars and hosts offer
+   a redirect record.
+2. In the app, by setting `ENFORCE_CANONICAL_HOST=true`. The middleware then
+   308-redirects any other hostname to the host in `NEXT_PUBLIC_SITE_URL`,
+   preserving the path and query. `/api/health` is exempt so uptime checks
+   against an internal hostname still answer.
+
+Leave `ENFORCE_CANONICAL_HOST` off until DNS is pointed and the site loads over
+HTTPS on the real domain. If your platform passes an internal hostname through
+the `Host` header, turning it on early produces a redirect loop.
+
 ### Environment
 
 Set at minimum:
 
 ```bash
 DATABASE_URL=…
-NEXT_PUBLIC_SITE_URL=https://humansduty.org   # no trailing slash
-AUTH_SECRET=…                                  # openssl rand -base64 48
-NEXT_PUBLIC_ALLOW_INDEXING=true                # false on staging
+SITE_URL=https://humansduty.com   # no trailing slash; read at runtime
+AUTH_SECRET=…                     # openssl rand -base64 48
+NEXT_PUBLIC_ALLOW_INDEXING=true   # false on staging
+ENFORCE_CANONICAL_HOST=true       # once DNS is live
 ```
 
 See `.env.example` for the full list, including optional SMTP and donation
 gateway settings.
+
+### After changing the domain
+
+Contact addresses live in the database, not in code. A **fresh** database picks
+up the new defaults automatically. A database that was already seeded keeps
+whatever it has, because the seed never overwrites a value an editor may have
+changed. Either re-seed (`npm run db:reset`, which drops the data) or open
+**Settings → Contact details** and update the three email addresses there.
 
 ### Uploads
 
