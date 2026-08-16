@@ -283,6 +283,14 @@ Mutations require the `x-csrf-token` header matching the `hda_csrf` cookie.
 
 ## Deployment
 
+### Hostinger
+
+Step-by-step instructions, including which Hostinger plan is required (a VPS —
+their Web Hosting plans cannot run a Node process), live in
+[`docs/DEPLOY-HOSTINGER.md`](docs/DEPLOY-HOSTINGER.md). The supporting files are
+in [`deploy/`](deploy): an Nginx site config, a PM2 process definition and a
+one-command deploy script.
+
 ### PostgreSQL
 
 1. In `prisma/schema.prisma`, change the datasource provider to `postgresql`.
@@ -370,6 +378,9 @@ development. Implement `deliver()` in `src/lib/mail.ts` to wire a real provider.
 ## Project layout
 
 ```
+deploy/                  Nginx config, PM2 definition, deploy script
+docs/
+  DEPLOY-HOSTINGER.md    Production deployment walkthrough
 prisma/
   schema.prisma          Data model, heavily commented
   seed.ts                Full trilingual seed content
