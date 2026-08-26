@@ -242,6 +242,23 @@ export const ar: Dictionary = {
     registrationSuccess: 'تم حجز مقعدك. أرسلنا إليك التفاصيل عبر البريد الإلكتروني.',
   },
 
+  media: {
+    videosTitle: 'فيديو',
+    videosLead: 'لقطات من برامجنا ومن الأماكن التي نعمل فيها.',
+    beforeAfterTitle: 'قبل وبعد',
+    beforeAfterLead: 'المكان نفسه، مصوَّراً مرتين. اسحب الفاصل للتنقل بينهما.',
+    before: 'قبل',
+    after: 'بعد',
+    play: 'تشغيل الفيديو',
+    watchOnYoutube: 'شاهد على يوتيوب',
+    loadsOnPlay: 'يُحمَّل عند التشغيل',
+    dragToCompare: 'اسحب للمقارنة',
+    compareLabel: 'حرّك الفاصل للمقارنة بين الصورتين',
+    noVideos: 'لم تُنشر مقاطع فيديو بعد.',
+    noBeforeAfter: 'لم تُنشر مقارنات بعد.',
+    recorded: 'صُوِّر',
+  },
+
   gallery: {
     title: 'معرض الصور',
     lead: 'صور من برامجنا، التُقطت بموافقة كل من يظهر فيها.',

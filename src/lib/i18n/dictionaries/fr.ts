@@ -242,6 +242,24 @@ export const fr: Dictionary = {
     registrationSuccess: 'Votre place est réservée. Les détails vous ont été envoyés par courriel.',
   },
 
+  media: {
+    videosTitle: 'Vidéo',
+    videosLead: 'Des images de nos programmes et des lieux où nous intervenons.',
+    beforeAfterTitle: 'Avant et après',
+    beforeAfterLead:
+      'Le même lieu, photographié deux fois. Faites glisser le séparateur pour passer de l’un à l’autre.',
+    before: 'Avant',
+    after: 'Après',
+    play: 'Lire la vidéo',
+    watchOnYoutube: 'Voir sur YouTube',
+    loadsOnPlay: 'Chargé à la lecture',
+    dragToCompare: 'Glissez pour comparer',
+    compareLabel: 'Déplacez le séparateur pour comparer les deux photographies',
+    noVideos: 'Aucune vidéo publiée.',
+    noBeforeAfter: 'Aucune comparaison publiée.',
+    recorded: 'Enregistré le',
+  },
+
   gallery: {
     title: 'Galerie',
     lead: 'Photographies de nos programmes, prises avec le consentement des personnes représentées.',

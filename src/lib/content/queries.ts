@@ -26,6 +26,8 @@ export const CACHE_TAGS = {
   projects: 'projects',
   events: 'events',
   albums: 'albums',
+  videos: 'videos',
+  beforeAfter: 'before-after',
   team: 'team',
   partners: 'partners',
   testimonials: 'testimonials',
@@ -393,6 +395,56 @@ export const getEventSlugs = cached(
   async () => prisma.event.findMany({ where: livePublished, select: { slug: true, updatedAt: true } }),
   ['event-slugs'],
   [CACHE_TAGS.events],
+)
+
+// --- Video and before/after ------------------------------------------------
+
+export const getVideos = cached(
+  async (limit?: number) =>
+    prisma.video.findMany({
+      where: livePublished,
+      orderBy: [{ featured: 'desc' }, { order: 'asc' }, { recordedOn: 'desc' }],
+      ...(limit ? { take: limit } : {}),
+      include: { poster: true, project: true, program: true },
+    }),
+  ['videos'],
+  [CACHE_TAGS.videos],
+)
+
+export const getVideosForProject = cached(
+  async (projectId: string) =>
+    prisma.video.findMany({
+      where: { ...livePublished, projectId },
+      orderBy: [{ order: 'asc' }, { recordedOn: 'desc' }],
+      include: { poster: true },
+    }),
+  ['videos-for-project'],
+  [CACHE_TAGS.videos],
+)
+
+export const getBeforeAfters = cached(
+  async (limit?: number) =>
+    prisma.beforeAfter.findMany({
+      // A comparison with only one of its two images is unusable, so it is
+      // filtered out here rather than rendering as a broken slider.
+      where: { ...livePublished, beforeId: { not: null }, afterId: { not: null } },
+      orderBy: [{ featured: 'desc' }, { order: 'asc' }],
+      ...(limit ? { take: limit } : {}),
+      include: { before: true, after: true, project: true },
+    }),
+  ['before-afters'],
+  [CACHE_TAGS.beforeAfter],
+)
+
+export const getBeforeAftersForProject = cached(
+  async (projectId: string) =>
+    prisma.beforeAfter.findMany({
+      where: { ...livePublished, projectId, beforeId: { not: null }, afterId: { not: null } },
+      orderBy: { order: 'asc' },
+      include: { before: true, after: true },
+    }),
+  ['before-afters-for-project'],
+  [CACHE_TAGS.beforeAfter],
 )
 
 // --- Gallery ---------------------------------------------------------------

@@ -246,6 +246,24 @@ export const en = {
     registrationSuccess: 'Your place is reserved. We have emailed you the details.',
   },
 
+  media: {
+    videosTitle: 'Video',
+    videosLead: 'Footage from our programmes and from the places we work.',
+    beforeAfterTitle: 'Before and after',
+    beforeAfterLead:
+      'The same place, photographed twice. Drag the divider to move between them.',
+    before: 'Before',
+    after: 'After',
+    play: 'Play video',
+    watchOnYoutube: 'Watch on YouTube',
+    loadsOnPlay: 'Loads on play',
+    dragToCompare: 'Drag to compare',
+    compareLabel: 'Move the divider to compare the two photographs',
+    noVideos: 'No videos published yet.',
+    noBeforeAfter: 'No comparisons published yet.',
+    recorded: 'Recorded',
+  },
+
   gallery: {
     title: 'Gallery',
     lead: 'Photographs from our programmes, taken with the consent of everyone pictured.',

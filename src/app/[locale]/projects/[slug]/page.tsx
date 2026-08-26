@@ -2,15 +2,24 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 
 import { Icon } from '@/components/icons'
+import { BeforeAfterSlider } from '@/components/before-after'
 import { PageHero } from '@/components/sections/page-hero'
+import { VideoPlayer } from '@/components/video-player'
+import { Reveal } from '@/components/ui/reveal'
 import { Badge, JsonLd, RichText, SmartLink } from '@/components/ui/primitives'
 import { governorateByKey, labelFor, PROJECT_PHASE_OPTIONS, SDGS } from '@/lib/constants'
-import { getProjectBySlug, getProjectSlugs } from '@/lib/content/queries'
+import {
+  getBeforeAftersForProject,
+  getProjectBySlug,
+  getProjectSlugs,
+  getVideosForProject,
+} from '@/lib/content/queries'
 import { getDictionary } from '@/lib/i18n'
 import { isLocale, LOCALES, type Locale } from '@/lib/i18n/config'
 import { parseList, t, translatedLocales } from '@/lib/i18n/localized'
 import { buildMetadata } from '@/lib/seo/metadata'
 import { breadcrumbJsonLd } from '@/lib/seo/structured-data'
+import { youtubeId } from '@/lib/media/youtube'
 import { formatCurrency, formatDate, formatNumber } from '@/lib/utils'
 
 export const revalidate = 600
@@ -50,6 +59,11 @@ export default async function ProjectPage({ params }: Props) {
   const dict = getDictionary(locale)
   const project = await getProjectBySlug(slug)
   if (!project) notFound()
+
+  const [videos, comparisons] = await Promise.all([
+    getVideosForProject(project.id),
+    getBeforeAftersForProject(project.id),
+  ])
 
   const outcomes = parseList<Outcome>(project.outcomes)
   const donors = parseList<string>(project.donorNames)
@@ -226,6 +240,89 @@ export default async function ProjectPage({ params }: Props) {
           </aside>
         </div>
       </section>
+
+      {/* Before / after — placed before video because a still comparison reads
+          in a second, where a video asks for a commitment of minutes. */}
+      {comparisons.length > 0 ? (
+        <section className="border-t border-line bg-surface-sunken py-20 lg:py-28">
+          <div className="container-page">
+            <h2 className="font-display text-title text-content">{dict.media.beforeAfterTitle}</h2>
+
+            <div className="mt-10 space-y-16">
+              {comparisons.map((entry) => {
+                if (!entry.before || !entry.after) return null
+                return (
+                  <Reveal key={entry.id}>
+                    <article className="mx-auto max-w-4xl">
+                      <h3 className="mb-5 font-display text-xl text-content">
+                        {t(entry.title, locale)}
+                      </h3>
+                      <BeforeAfterSlider
+                        locale={locale}
+                        beforeLabel={
+                          entry.beforeLabel ? t(entry.beforeLabel, locale) : dict.media.before
+                        }
+                        afterLabel={
+                          entry.afterLabel ? t(entry.afterLabel, locale) : dict.media.after
+                        }
+                        before={{
+                          url: entry.before.url,
+                          alt: t(entry.before.alt, locale) || t(entry.title, locale),
+                          blurDataUrl: entry.before.blurDataUrl,
+                        }}
+                        after={{
+                          url: entry.after.url,
+                          alt: t(entry.after.alt, locale) || t(entry.title, locale),
+                          blurDataUrl: entry.after.blurDataUrl,
+                        }}
+                      />
+                      {entry.description ? (
+                        <p className="mt-5 leading-relaxed text-content-muted">
+                          {t(entry.description, locale)}
+                        </p>
+                      ) : null}
+                    </article>
+                  </Reveal>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+      ) : null}
+
+      {videos.length > 0 ? (
+        <section className="container-page py-20 lg:py-28">
+          <h2 className="font-display text-title text-content">{dict.media.videosTitle}</h2>
+
+          <div className="mt-10 grid gap-10 md:grid-cols-2">
+            {videos.map((video, index) => {
+              const id = youtubeId(video.youtubeUrl)
+              if (!id) return null
+              return (
+                <Reveal key={video.id} delay={(index % 2) * 90}>
+                  <article>
+                    <VideoPlayer
+                      youtubeId={id}
+                      title={t(video.title, locale)}
+                      posterUrl={video.poster?.url}
+                      posterBlur={video.poster?.blurDataUrl}
+                      locale={locale}
+                    />
+                    <h3 className="mt-4 font-display text-lg text-content">
+                      {t(video.title, locale)}
+                    </h3>
+                    {video.description ? (
+                      <p className="mt-2 text-sm leading-relaxed text-content-muted">
+                        {t(video.description, locale)}
+                      </p>
+                    ) : null}
+                  </article>
+                </Reveal>
+              )
+            })}
+          </div>
+        </section>
+      ) : null}
     </>
   )
 }

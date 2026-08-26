@@ -1178,6 +1178,8 @@ async function seedNavigation() {
         { label: loc('Stories from the field', 'قصص من الميدان', 'Récits du terrain'), href: '/stories' },
         { label: loc('Events', 'الفعاليات', 'Événements'), href: '/events' },
         { label: loc('Gallery', 'معرض الصور', 'Galerie'), href: '/gallery' },
+        { label: loc('Before and after', 'قبل وبعد', 'Avant et après'), href: '/gallery/before-after' },
+        { label: loc('Video', 'فيديو', 'Vidéo'), href: '/gallery/videos' },
       ],
     },
     {

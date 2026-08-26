@@ -45,6 +45,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     { path: '/stories', changeFrequency: 'weekly', priority: 0.8 },
     { path: '/events', changeFrequency: 'daily', priority: 0.8 },
     { path: '/gallery', changeFrequency: 'weekly', priority: 0.6 },
+    { path: '/gallery/before-after', changeFrequency: 'weekly', priority: 0.7 },
+    { path: '/gallery/videos', changeFrequency: 'weekly', priority: 0.7 },
     { path: '/get-involved', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/get-involved/volunteer', changeFrequency: 'monthly', priority: 0.8 },
     { path: '/get-involved/careers', changeFrequency: 'daily', priority: 0.8 },

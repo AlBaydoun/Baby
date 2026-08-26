@@ -193,6 +193,9 @@ model Media {
   projectCovers Project[]    @relation("ProjectCover")
   eventCovers  Event[]       @relation("EventCover")
   albumCovers  Album[]       @relation("AlbumCover")
+  videoPosters Video[]       @relation("VideoPoster")
+  beforeImages BeforeAfter[] @relation("BeforeImage")
+  afterImages  BeforeAfter[] @relation("AfterImage")
   albumImages  AlbumImage[]
   teamPhotos   TeamMember[]  @relation("TeamPhoto")
   partnerLogos Partner[]     @relation("PartnerLogo")
@@ -343,6 +346,7 @@ model Program {
   projects     Project[]
   donations    Donation[]
   testimonials Testimonial[]
+  videos       Video[]
 
   @@index([status, order])
 }
@@ -393,6 +397,9 @@ model Project {
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  videos       Video[]
+  beforeAfters BeforeAfter[]
 
   @@index([status, phase])
   @@index([programId])
@@ -464,6 +471,84 @@ model EventRegistration {
 
   @@index([eventId, status])
   @@unique([eventId, email])
+}
+
+// ===========================================================================
+// Documentary media — video and before/after pairs
+//
+// These exist because the most important thing this organisation has to show
+// is often not a statistic: it is what a building looked like before, what it
+// looks like now, and footage of the day in between.
+// ===========================================================================
+
+model Video {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String  // LocalizedString JSON
+  description String? // LocalizedString JSON
+
+  /// Full YouTube URL as pasted by an editor. Any of the watch, youtu.be,
+  /// /embed or /shorts forms is accepted; the id is extracted at render time
+  /// rather than being demanded of whoever fills in the form.
+  youtubeUrl  String
+
+  /// Optional local poster frame. Falls back to YouTube's own thumbnail, so a
+  /// video is presentable without anyone having to export a still.
+  posterId String?
+  poster   Media?  @relation("VideoPoster", fields: [posterId], references: [id], onDelete: SetNull)
+
+  recordedOn DateTime?
+  location   String?   // LocalizedString JSON
+  durationLabel String? // e.g. "4:12" — display only
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  programId String?
+  program   Program? @relation(fields: [programId], references: [id], onDelete: SetNull)
+
+  order    Int     @default(0)
+  featured Boolean @default(false)
+  status   String  @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, order])
+  @@index([projectId])
+}
+
+model BeforeAfter {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  title       String  // LocalizedString JSON
+  description String? // LocalizedString JSON
+
+  beforeId String?
+  before   Media?  @relation("BeforeImage", fields: [beforeId], references: [id], onDelete: SetNull)
+  afterId  String?
+  after    Media?  @relation("AfterImage", fields: [afterId], references: [id], onDelete: SetNull)
+
+  /// Captions under each side. Default to "Before"/"After" when empty, but are
+  /// editable because a date or a place often says more than the word does.
+  beforeLabel String? // LocalizedString JSON
+  afterLabel  String? // LocalizedString JSON
+  beforeDate  DateTime?
+  afterDate   DateTime?
+
+  location String? // LocalizedString JSON
+
+  projectId String?
+  project   Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+
+  order    Int     @default(0)
+  featured Boolean @default(false)
+  status   String  @default("PUBLISHED")
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([status, order])
+  @@index([projectId])
 }
 
 // ===========================================================================

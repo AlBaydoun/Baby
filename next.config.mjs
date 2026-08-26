@@ -24,7 +24,9 @@ const securityHeaders = [
       "img-src 'self' data: blob: https:",
       "font-src 'self' data:",
       "connect-src 'self'",
-      "frame-src 'self' https://www.google.com https://www.openstreetmap.org",
+      // youtube-nocookie is the privacy-enhanced host used by the video
+      // player; the frame is only mounted after a visitor presses play.
+      "frame-src 'self' https://www.youtube-nocookie.com https://www.youtube.com https://www.google.com https://www.openstreetmap.org",
       "object-src 'none'",
       "base-uri 'self'",
       "form-action 'self'",
