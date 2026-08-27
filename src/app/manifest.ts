@@ -6,7 +6,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Human's Duty Association",
     short_name: 'HDA',
     description:
-      'Lebanese NGO delivering emergency relief, food security, education, healthcare, shelter and livelihoods across all eight governorates.',
+      'Lebanese NGO in the Bint Jbeil region offering free education, youth development and community awareness programmes.',
     start_url: '/',
     display: 'standalone',
     background_color: '#FBF9F5',

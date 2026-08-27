@@ -108,12 +108,12 @@ export const en = {
     heroTitle: 'Human’s Duty',
     heroTitleAccent: 'Association',
     heroLead:
-      'We stand beside families across Lebanon — from Akkar to the southern border — with emergency relief, education, healthcare and the long, patient work of rebuilding a life.',
+      'Free courses, youth projects and open workshops in the Bint Jbeil region — and the long, patient work of rebuilding the centre that held them.',
     heroPrimaryCta: 'Support our work',
     heroSecondaryCta: 'See where we work',
     heroScroll: 'Scroll to explore',
     statsTitle: 'Our reach, in numbers',
-    statsLead: 'Independently audited figures from our most recent annual report.',
+    statsLead: 'The figures we can stand behind. The rest go up as they are counted.',
     missionEyebrow: 'Why we exist',
     missionTitle: 'Every person carries a duty toward another.',
     missionBody:
@@ -125,7 +125,7 @@ export const en = {
       'Our work is organised around the needs Lebanese and refugee families tell us matter most — designed with them, delivered by teams who live in the same neighbourhoods.',
     projectsEyebrow: 'On the ground',
     projectsTitle: 'Projects running right now',
-    projectsLead: 'Live interventions across all eight Lebanese governorates.',
+    projectsLead: 'What we are building, and what we are rebuilding.',
     storiesEyebrow: 'From the field',
     storiesTitle: 'The people behind the numbers',
     storiesLead: 'Stories told in the words of the families, volunteers and partners we work with.',
@@ -208,7 +208,7 @@ export const en = {
     planned: 'Planned',
     suspended: 'Suspended',
     mapTitle: 'Where we work',
-    mapLead: 'Coverage across all eight Lebanese governorates.',
+    mapLead: 'Bint Jbeil, in the Nabatieh governorate of south Lebanon.',
     present: 'Present',
     noProjects: 'No projects match these filters yet.',
   },
@@ -447,7 +447,7 @@ export const en = {
 
   footer: {
     aboutBlurb:
-      'A Lebanese non-governmental organisation working across all eight governorates in emergency relief, education, health, shelter and livelihoods.',
+      'A Lebanese non-governmental organisation in the Bint Jbeil region, working in education, youth development and community awareness.',
     ourWork: 'Our work',
     aboutUs: 'About',
     engage: 'Get involved',

@@ -52,12 +52,21 @@ export default async function GovernancePage({ params }: { params: Promise<{ loc
   const board = team.filter((member) => member.isBoard || member.department === 'BOARD')
   const allocation = readSetting<Allocation[]>(settings, 'donation.programAllocation', [])
 
+  // A blank setting is dropped rather than shown as an empty row: an
+  // accountability panel that lists "Registration number —" reads as evasion,
+  // where leaving the row out simply says nothing.
   const facts = [
-    { label: dict.about.registrationLabel, value: readSetting<string>(settings, 'org.registrationNumber', '—') },
-    { label: dict.about.auditLabel, value: readSetting<string>(settings, 'org.auditor', '—') },
+    { label: dict.about.registrationLabel, value: readSetting<string>(settings, 'org.registrationNumber', '') },
+    { label: dict.about.auditLabel, value: readSetting<string>(settings, 'org.auditor', '') },
     { label: dict.about.foundedLabel, value: String(readSetting<number>(settings, 'org.founded', 2011)) },
     { label: 'Legal form', value: t(readSetting(settings, 'org.legalForm'), locale) },
-  ]
+  ].filter((fact) => fact.value.trim().length > 0)
+
+  // The safeguarding line is optional; the association's main number answers
+  // complaints when no separate line is staffed.
+  const complaintsPhone =
+    readSetting<string>(settings, 'contact.emergencyPhone', '') ||
+    readSetting<string>(settings, 'contact.phone', '')
 
   return (
     <>
@@ -203,14 +212,16 @@ export default async function GovernancePage({ params }: { params: Promise<{ loc
             <h2 className="font-display text-2xl text-content">{dict.contact.emergencyTitle}</h2>
             <p className="mt-2 leading-relaxed text-content-muted">{dict.contact.emergencyLead}</p>
           </div>
-          <a
-            href={`tel:${readSetting<string>(settings, 'contact.emergencyPhone', '').replace(/\s/g, '')}`}
-            className="btn-primary shrink-0"
-            dir="ltr"
-          >
-            <Icon name="phone" size={16} />
-            {readSetting<string>(settings, 'contact.emergencyPhone', '')}
-          </a>
+          {complaintsPhone ? (
+            <a
+              href={`tel:${complaintsPhone.replace(/\s/g, '')}`}
+              className="btn-primary shrink-0"
+              dir="ltr"
+            >
+              <Icon name="phone" size={16} />
+              {complaintsPhone}
+            </a>
+          ) : null}
         </div>
       </section>
     </>

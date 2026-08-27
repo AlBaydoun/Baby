@@ -46,8 +46,8 @@ export default async function ContactPage({ params }: { params: Promise<{ locale
   const emergency = readSetting<string>(settings, 'contact.emergencyPhone', '')
   const address = t(readSetting(settings, 'contact.address'), locale)
   const hours = t(readSetting(settings, 'contact.hours'), locale)
-  const latitude = readSetting<number>(settings, 'contact.mapLatitude', 33.8785)
-  const longitude = readSetting<number>(settings, 'contact.mapLongitude', 35.5162)
+  const latitude = readSetting<number>(settings, 'contact.mapLatitude', 33.1206)
+  const longitude = readSetting<number>(settings, 'contact.mapLongitude', 35.4306)
 
   // OpenStreetMap rather than a commercial provider: no API key, no tracking
   // cookie, and the embed host is already on the CSP allow-list.

@@ -104,12 +104,12 @@ export const fr: Dictionary = {
     heroTitle: 'Association Devoir',
     heroTitleAccent: 'Humain',
     heroLead:
-      'Nous accompagnons les familles dans tout le Liban — de l’Akkar à la frontière sud — par l’aide d’urgence, l’éducation, la santé et le long travail patient de la reconstruction.',
+      'Des cours gratuits, des projets pour les jeunes et des ateliers ouverts dans la région de Bint Jbeil — et le long travail patient de reconstruire le centre qui les accueillait.',
     heroPrimaryCta: 'Soutenir notre action',
     heroSecondaryCta: 'Voir où nous intervenons',
     heroScroll: 'Faites défiler',
     statsTitle: 'Notre action en chiffres',
-    statsLead: 'Données auditées de manière indépendante, issues de notre dernier rapport annuel.',
+    statsLead: 'Les chiffres que nous pouvons assumer. Les autres paraîtront une fois comptés.',
     missionEyebrow: 'Notre raison d’être',
     missionTitle: 'Chacun porte un devoir envers l’autre.',
     missionBody:
@@ -121,7 +121,7 @@ export const fr: Dictionary = {
       'Notre action s’organise autour des besoins que les familles libanaises et réfugiées jugent prioritaires — conçue avec elles, mise en œuvre par des équipes du même quartier.',
     projectsEyebrow: 'Sur le terrain',
     projectsTitle: 'Projets en cours',
-    projectsLead: 'Des interventions actives dans les huit gouvernorats libanais.',
+    projectsLead: 'Ce que nous construisons, et ce que nous reconstruisons.',
     storiesEyebrow: 'Depuis le terrain',
     storiesTitle: 'Les personnes derrière les chiffres',
     storiesLead: 'Des récits racontés par les familles, les bénévoles et les partenaires.',
@@ -204,7 +204,7 @@ export const fr: Dictionary = {
     planned: 'Planifié',
     suspended: 'Suspendu',
     mapTitle: 'Où nous intervenons',
-    mapLead: 'Une présence dans les huit gouvernorats libanais.',
+    mapLead: 'Bint Jbeil, dans le gouvernorat de Nabatieh, au sud du Liban.',
     present: 'Aujourd’hui',
     noProjects: 'Aucun projet ne correspond à ces filtres.',
   },
@@ -443,7 +443,7 @@ export const fr: Dictionary = {
 
   footer: {
     aboutBlurb:
-      'Organisation non gouvernementale libanaise active dans les huit gouvernorats : urgence, éducation, santé, abri et moyens de subsistance.',
+      'Organisation non gouvernementale libanaise de la région de Bint Jbeil : éducation, développement de la jeunesse et sensibilisation communautaire.',
     ourWork: 'Nos actions',
     aboutUs: 'À propos',
     engage: 'S’engager',

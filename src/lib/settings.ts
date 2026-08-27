@@ -67,9 +67,9 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     group: 'general',
     order: 30,
     default: {
-      en: 'Dignity is not charity. It is duty.',
-      ar: 'الكرامة ليست إحساناً، بل واجب.',
-      fr: 'La dignité n’est pas une charité. C’est un devoir.',
+      en: 'Bricks may fall, but knowledge stands tall.',
+      ar: 'قد يسقط الحجر، لكن المعرفة تبقى واقفة.',
+      fr: 'Les pierres peuvent tomber, le savoir reste debout.',
     },
   },
   {
@@ -80,9 +80,9 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     group: 'general',
     order: 40,
     default: {
-      en: "Human's Duty Association is a Lebanese NGO delivering emergency relief, food security, education, healthcare, shelter and livelihoods across all eight governorates.",
-      ar: 'جمعية واجب الإنسان جمعية أهلية لبنانية تقدّم الإغاثة الطارئة والأمن الغذائي والتعليم والرعاية الصحية والمأوى وسبل العيش في المحافظات اللبنانية الثماني.',
-      fr: "L'Association Devoir Humain est une ONG libanaise qui déploie aide d'urgence, sécurité alimentaire, éducation, santé, abri et moyens de subsistance dans les huit gouvernorats.",
+      en: "Human's Duty Association is a Lebanese NGO in the Bint Jbeil region, offering free education, youth development and community awareness programmes since 2011.",
+      ar: 'جمعية واجب الإنسان جمعية أهلية لبنانية في منطقة بنت جبيل، تقدّم برامج مجانية في التعليم وتنمية الشباب والتوعية المجتمعية منذ عام ٢٠١١.',
+      fr: "L'Association Devoir Humain est une ONG libanaise de la région de Bint Jbeil qui propose depuis 2011 des programmes gratuits d'éducation, de développement de la jeunesse et de sensibilisation communautaire.",
     },
   },
   {
@@ -96,18 +96,20 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   {
     key: 'org.registrationNumber',
     label: 'Ministry of Interior registration number',
+    hint: 'Shown on the governance page and in the footer. Left blank until the real number is entered — never fill this with a placeholder.',
     type: 'string',
     group: 'general',
     order: 60,
-    default: '1487/2011',
+    default: '',
   },
   {
     key: 'org.auditor',
     label: 'External auditor',
+    hint: 'Leave blank unless an external audit is actually commissioned.',
     type: 'string',
     group: 'general',
     order: 70,
-    default: 'Nassar & Partners, Chartered Accountants (Beirut)',
+    default: '',
   },
   {
     key: 'org.legalForm',
@@ -153,7 +155,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'string',
     group: 'contact',
     order: 40,
-    default: '+961 1 371 420',
+    default: '+961 70 113081',
   },
   {
     key: 'contact.whatsapp',
@@ -161,15 +163,16 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'string',
     group: 'contact',
     order: 50,
-    default: '+961 70 371 420',
+    default: '+961 70 113081',
   },
   {
     key: 'contact.emergencyPhone',
     label: 'Safeguarding / emergency line',
+    hint: 'Leave blank unless a separate line is actually staffed.',
     type: 'string',
     group: 'contact',
     order: 60,
-    default: '+961 3 911 220',
+    default: '',
   },
   {
     key: 'contact.address',
@@ -178,10 +181,19 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     group: 'contact',
     order: 70,
     default: {
-      en: 'Sami el-Solh Avenue, Badaro\nAchrafieh, Beirut 1107 2020\nLebanon',
-      ar: 'شارع سامي الصلح، بدارو\nالأشرفية، بيروت ١١٠٧ ٢٠٢٠\nلبنان',
-      fr: 'Avenue Sami el-Solh, Badaro\nAchrafieh, Beyrouth 1107 2020\nLiban',
+      en: 'Saf Al Hawa, facing Byblos Bank\nBint Jbeil\nLebanon',
+      ar: 'صف الهوا، مقابل بنك بيبلوس\nبنت جبيل\nلبنان',
+      fr: 'Saf Al Hawa, face à la Byblos Bank\nBint Jbeil\nLiban',
     },
+  },
+  {
+    key: 'contact.region',
+    label: 'Governorate',
+    hint: 'Used for addressRegion in the structured data. Not shown on the page.',
+    type: 'string',
+    group: 'contact',
+    order: 75,
+    default: 'Nabatieh Governorate',
   },
   {
     key: 'contact.hours',
@@ -201,7 +213,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'number',
     group: 'contact',
     order: 90,
-    default: 33.8785,
+    default: 33.1206,
   },
   {
     key: 'contact.mapLongitude',
@@ -209,17 +221,22 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     type: 'number',
     group: 'contact',
     order: 100,
-    default: 35.5162,
+    default: 35.4306,
   },
 
   // --- Social --------------------------------------------------------------
-  { key: 'social.facebook', label: 'Facebook', type: 'url', group: 'social', order: 10, default: 'https://facebook.com/humansduty' },
-  { key: 'social.instagram', label: 'Instagram', type: 'url', group: 'social', order: 20, default: 'https://instagram.com/humansduty' },
-  { key: 'social.x', label: 'X (Twitter)', type: 'url', group: 'social', order: 30, default: 'https://x.com/humansduty' },
-  { key: 'social.linkedin', label: 'LinkedIn', type: 'url', group: 'social', order: 40, default: 'https://linkedin.com/company/humansduty' },
-  { key: 'social.youtube', label: 'YouTube', type: 'url', group: 'social', order: 50, default: 'https://youtube.com/@humansduty' },
+  // Only the YouTube channel is filled in, because it is the only account whose
+  // address is known. An empty value is dropped from the footer and from the
+  // organisation's `sameAs` in the structured data, so a guessed handle here
+  // would do real damage: it points visitors — and search engines — at an
+  // account somebody else owns.
+  { key: 'social.facebook', label: 'Facebook', type: 'url', group: 'social', order: 10, default: '' },
+  { key: 'social.instagram', label: 'Instagram', type: 'url', group: 'social', order: 20, default: '' },
+  { key: 'social.x', label: 'X (Twitter)', type: 'url', group: 'social', order: 30, default: '' },
+  { key: 'social.linkedin', label: 'LinkedIn', type: 'url', group: 'social', order: 40, default: '' },
+  { key: 'social.youtube', label: 'YouTube', type: 'url', group: 'social', order: 50, default: 'https://www.youtube.com/@humansduty1852' },
   { key: 'social.tiktok', label: 'TikTok', type: 'url', group: 'social', order: 60, default: '' },
-  { key: 'social.xHandle', label: 'X handle', hint: 'Without the @. Used for Twitter card attribution.', type: 'string', group: 'social', order: 70, default: 'humansduty' },
+  { key: 'social.xHandle', label: 'X handle', hint: 'Without the @. Used for Twitter card attribution.', type: 'string', group: 'social', order: 70, default: '' },
 
   // --- SEO -----------------------------------------------------------------
   {
@@ -247,7 +264,7 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
     group: 'seo',
     order: 30,
     default:
-      'NGO Lebanon, Lebanese charity, humanitarian aid Lebanon, emergency relief Beirut, food security Bekaa, education refugees Lebanon, donate Lebanon',
+      'NGO Lebanon, Bint Jbeil NGO, free English courses Lebanon, free computer courses Bint Jbeil, vocational training south Lebanon, youth development Lebanon, community awareness Bint Jbeil, donate Lebanon',
   },
   {
     key: 'seo.organizationType',
@@ -272,43 +289,29 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   {
     key: 'donation.impactStatements',
     label: 'What each amount buys',
-    hint: 'Array of { amount, text: { en, ar, fr } }.',
+    hint: 'Array of { amount, text: { en, ar, fr } }. Empty until real per-course costs are known — a figure invented here is a promise to a donor.',
     type: 'json',
     group: 'donation',
     order: 20,
-    default: [
-      { amount: 25, text: { en: 'A week of hot meals for a family of five.', ar: 'وجبات ساخنة لأسبوع لعائلة من خمسة أفراد.', fr: 'Une semaine de repas chauds pour une famille de cinq.' } },
-      { amount: 50, text: { en: 'A month of medication for a chronic patient.', ar: 'دواء شهر لمريض مزمن.', fr: 'Un mois de traitement pour un malade chronique.' } },
-      { amount: 100, text: { en: 'School fees and supplies for one child for a term.', ar: 'أقساط ولوازم مدرسية لطفل لفصل دراسي.', fr: 'Scolarité et fournitures pour un enfant, un trimestre.' } },
-      { amount: 250, text: { en: 'A winterisation kit — heater, fuel and blankets.', ar: 'حقيبة تدفئة شتوية — مدفأة ومازوت وبطانيات.', fr: 'Un kit d’hivernage — chauffage, combustible et couvertures.' } },
-      { amount: 500, text: { en: 'Emergency roof and window repairs for one home.', ar: 'إصلاحات طارئة لسقف ونوافذ منزل واحد.', fr: 'Réparations d’urgence de toiture et fenêtres d’un logement.' } },
-      { amount: 1000, text: { en: 'A month of running a mobile medical clinic.', ar: 'تشغيل عيادة طبية متنقلة لمدة شهر.', fr: 'Un mois de fonctionnement d’une clinique mobile.' } },
-    ],
+    default: [],
   },
   {
     key: 'donation.bankDetails',
     label: 'Bank transfer details',
+    hint: 'Account name, bank, IBAN and SWIFT. Nothing is published until this is filled in — the donate page hides the section while it is empty.',
     type: 'localizedText',
     group: 'donation',
     order: 30,
-    default: {
-      en: "Account name: Human's Duty Association\nBank: Bank of Beirut, Badaro Branch\nUSD IBAN: LB62 0075 0000 0000 1234 5678 9012\nSWIFT: BABELBBX\nReference: your name + 'donation'",
-      ar: "اسم الحساب: جمعية واجب الإنسان\nالمصرف: بنك بيروت، فرع بدارو\nIBAN بالدولار: LB62 0075 0000 0000 1234 5678 9012\nSWIFT: BABELBBX\nالمرجع: اسمك + كلمة 'تبرع'",
-      fr: "Titulaire : Association Devoir Humain\nBanque : Bank of Beirut, agence Badaro\nIBAN USD : LB62 0075 0000 0000 1234 5678 9012\nSWIFT : BABELBBX\nRéférence : votre nom + « don »",
-    },
+    default: { en: '', ar: '', fr: '' },
   },
   {
     key: 'donation.programAllocation',
     label: 'Expenditure breakdown (%)',
-    hint: 'Array of { label: { en, ar, fr }, value }. Should total 100.',
+    hint: 'Array of { label: { en, ar, fr }, value }. Should total 100. Fill in from the actual accounts.',
     type: 'json',
     group: 'donation',
     order: 40,
-    default: [
-      { label: { en: 'Programme delivery', ar: 'تنفيذ البرامج', fr: 'Mise en œuvre des programmes' }, value: 92 },
-      { label: { en: 'Administration', ar: 'الإدارة', fr: 'Administration' }, value: 5 },
-      { label: { en: 'Fundraising', ar: 'جمع التبرعات', fr: 'Collecte de fonds' }, value: 3 },
-    ],
+    default: [],
   },
 
   // --- Appearance ----------------------------------------------------------

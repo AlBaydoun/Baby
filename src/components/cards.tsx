@@ -270,14 +270,18 @@ export function ProjectCard({
         </p>
 
         <dl className="mt-6 grid grid-cols-2 gap-4 border-t border-line pt-5 text-sm">
-          <div>
-            <dt className="text-2xs uppercase tracking-wider text-content-subtle">
-              {dict.projects.beneficiaries}
-            </dt>
-            <dd className="mt-1 font-display text-lg tabular-nums text-content">
-              {formatNumber(project.beneficiaries, locale)}
-            </dd>
-          </div>
+          {/* Zero means the count has not been made, so the pair is dropped
+              rather than shown as a project that reached nobody. */}
+          {project.beneficiaries > 0 ? (
+            <div>
+              <dt className="text-2xs uppercase tracking-wider text-content-subtle">
+                {dict.projects.beneficiaries}
+              </dt>
+              <dd className="mt-1 font-display text-lg tabular-nums text-content">
+                {formatNumber(project.beneficiaries, locale)}
+              </dd>
+            </div>
+          ) : null}
           {project.startDate ? (
             <div>
               <dt className="text-2xs uppercase tracking-wider text-content-subtle">

@@ -71,11 +71,15 @@ export default async function ProjectPage({ params }: Props) {
   const governorate = governorateByKey(project.governorate)
 
   const facts = [
-    {
-      label: dict.projects.beneficiaries,
-      value: formatNumber(project.beneficiaries, locale),
-      icon: 'users' as const,
-    },
+    // A beneficiary count of zero means "not counted", not "reached nobody" —
+    // so the fact is left out rather than published as 0.
+    project.beneficiaries > 0
+      ? {
+          label: dict.projects.beneficiaries,
+          value: formatNumber(project.beneficiaries, locale),
+          icon: 'users' as const,
+        }
+      : null,
     project.budget
       ? {
           label: dict.projects.budget,

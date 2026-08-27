@@ -162,26 +162,31 @@ export default async function AboutPage({ params }: { params: Promise<{ locale: 
               { label: dict.about.foundedLabel, value: String(founded) },
               {
                 label: dict.about.registrationLabel,
-                value: readSetting<string>(settings, 'org.registrationNumber', '—'),
+                value: readSetting<string>(settings, 'org.registrationNumber', ''),
               },
               {
                 label: dict.about.headquartersLabel,
-                value: t(readSetting(settings, 'contact.address'), locale).split('\n')[1] ?? 'Beirut',
+                // The second line of the address is the town.
+                value: t(readSetting(settings, 'contact.address'), locale).split('\n')[1] ?? '',
               },
               {
                 label: dict.about.staffCountLabel,
-                value: `${formatNumber(team.length, locale)}+`,
+                value: team.length > 0 ? `${formatNumber(team.length, locale)}+` : '',
               },
-            ].map((fact) => (
-              <div key={fact.label}>
-                <dt className="text-2xs font-semibold uppercase tracking-widest text-content-subtle">
-                  {fact.label}
-                </dt>
-                <dd className="mt-2 font-display text-2xl text-content" dir="auto">
-                  {fact.value}
-                </dd>
-              </div>
-            ))}
+              // Any fact the settings do not carry is dropped rather than
+              // rendered as a dash under its own heading.
+            ]
+              .filter((fact) => fact.value.trim().length > 0)
+              .map((fact) => (
+                <div key={fact.label}>
+                  <dt className="text-2xs font-semibold uppercase tracking-widest text-content-subtle">
+                    {fact.label}
+                  </dt>
+                  <dd className="mt-2 font-display text-2xl text-content" dir="auto">
+                    {fact.value}
+                  </dd>
+                </div>
+              ))}
           </dl>
         </div>
       </section>

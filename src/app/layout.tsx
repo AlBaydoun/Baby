@@ -41,7 +41,7 @@ export const metadata: Metadata = {
     template: "%s | Human's Duty Association",
   },
   description:
-    "Human's Duty Association is a Lebanese NGO delivering emergency relief, food security, education, healthcare, shelter and livelihoods across all eight governorates.",
+    "Human's Duty Association is a Lebanese NGO in the Bint Jbeil region, offering free education, youth development and community awareness programmes since 2011.",
   manifest: '/manifest.webmanifest',
   icons: {
     icon: [{ url: '/icon.svg', type: 'image/svg+xml' }],

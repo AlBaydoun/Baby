@@ -89,7 +89,7 @@ export default async function Image() {
             color: '#9E8E77',
           }}
         >
-          <span>Emergency relief · Education · Health · Shelter · Livelihoods</span>
+          <span>Education · Youth development · Community awareness</span>
           <span style={{ color: '#EBA47C' }}>humansduty.com</span>
         </div>
       </div>

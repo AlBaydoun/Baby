@@ -1,8 +1,10 @@
 # Human's Duty Association — website & content platform
 
 The public website and content management system for **Human's Duty Association**
-(جمعية واجب الإنسان), a Lebanese NGO working across all eight governorates in
-emergency relief, food security, education, health, shelter and livelihoods.
+(جمعية واجب الإنسان), a Lebanese NGO in the Bint Jbeil region working in
+education, youth development and community awareness. Its centre on Saf Al Hawa
+street was destroyed in November 2024; the photographs of it, before and after,
+are part of what this site exists to keep.
 
 Everything the public site shows is editable from the admin — programmes,
 projects, the newsroom, events, the gallery, staff, partners, publications,
@@ -41,6 +43,13 @@ npm run dev
 Open <http://localhost:3000>. The admin is at
 <http://localhost:3000/admin/login>.
 
+`npm run setup` also runs `npm run db:import-archive`, which pushes the
+photographs in `content/archive/` through the same pipeline an editor's upload
+goes through and builds the four gallery albums, the three before/after
+comparisons and the two videos out of them. It is keyed on the SHA-256 of each
+file, so re-running it reuses what it already produced rather than filling
+`public/uploads` with copies.
+
 The seed creates an owner account from `SEED_ADMIN_EMAIL` /
 `SEED_ADMIN_PASSWORD` (defaults `admin@humansduty.com` / `ChangeMe!2024`). It is
 flagged **must change password**, so the first sign-in sends you straight to the
@@ -56,7 +65,8 @@ account screen to set your own.
 | `npm run typecheck` | TypeScript, no emit |
 | `npm run db:push` | Apply the schema to the database |
 | `npm run db:seed` | Seed content (idempotent — safe to re-run) |
-| `npm run db:reset` | Drop, recreate and re-seed |
+| `npm run db:import-archive` | Import the Bint Jbeil photographs, albums, comparisons and videos |
+| `npm run db:reset` | Drop, recreate, re-seed and re-import |
 | `npm run db:studio` | Prisma Studio |
 
 ---
@@ -295,7 +305,7 @@ one-command deploy script.
 
 1. In `prisma/schema.prisma`, change the datasource provider to `postgresql`.
 2. Point `DATABASE_URL` at the cluster.
-3. `npx prisma migrate deploy && npm run db:seed`
+3. `npx prisma migrate deploy && npm run db:seed && npm run db:import-archive`
 
 No model changes are needed — the schema avoids every SQLite-only construct.
 
@@ -381,9 +391,15 @@ development. Implement `deliver()` in `src/lib/mail.ts` to wire a real provider.
 deploy/                  Nginx config, PM2 definition, deploy script
 docs/
   DEPLOY-HOSTINGER.md    Production deployment walkthrough
+content/
+  archive/               The association's own photographs, as source files
 prisma/
   schema.prisma          Data model, heavily commented
-  seed.ts                Full trilingual seed content
+  seed.ts                Trilingual seed content
+  import-archive.ts      Pushes content/archive through the media pipeline
+  archive/
+    manifest.ts          Trilingual alt text and captions, one per photograph
+    records.ts           The albums, comparisons and videos they make up
 src/
   app/
     [locale]/            Public site (en | ar | fr)

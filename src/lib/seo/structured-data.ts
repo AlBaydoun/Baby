@@ -33,7 +33,10 @@ export function organizationJsonLd(settings: SettingsMap, locale: Locale): Json 
   const name = t(readSetting(settings, 'site.name'), locale)
   const description = t(readSetting(settings, 'site.description'), locale)
   const address = t(readSetting(settings, 'contact.address'), locale)
-  const [street = '', region = ''] = address.split('\n')
+  // The address setting is written as street / town / country, one per line.
+  const [street = '', town = ''] = address.split('\n')
+  const locality = town.split(',')[0]?.trim() ?? ''
+  const region = readSetting<string>(settings, 'contact.region', '')
 
   return compact({
     '@context': 'https://schema.org',
@@ -53,7 +56,7 @@ export function organizationJsonLd(settings: SettingsMap, locale: Locale): Json 
     foundingDate: String(readSetting<number>(settings, 'org.founded', 2011)),
     foundingLocation: compact({
       '@type': 'Place',
-      address: { '@type': 'PostalAddress', addressLocality: 'Beirut', addressCountry: 'LB' },
+      address: compact({ '@type': 'PostalAddress', addressLocality: locality, addressCountry: 'LB' }),
     }),
     nonprofitStatus: 'NonprofitANBI',
     email: readSetting<string>(settings, 'contact.email', ''),
@@ -61,8 +64,8 @@ export function organizationJsonLd(settings: SettingsMap, locale: Locale): Json 
     address: compact({
       '@type': 'PostalAddress',
       streetAddress: street,
-      addressLocality: region.split(',')[0] ?? 'Beirut',
-      addressRegion: 'Beirut',
+      addressLocality: locality,
+      addressRegion: region,
       addressCountry: 'LB',
     }),
     areaServed: compact({ '@type': 'Country', name: 'Lebanon' }),

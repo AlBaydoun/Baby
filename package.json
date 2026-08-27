@@ -2,7 +2,7 @@
   "name": "humans-duty-association",
   "version": "1.0.0",
   "private": true,
-  "description": "Human's Duty Association — official website and content management platform (Lebanon).",
+  "description": "Human's Duty Association \u2014 official website and content management platform (Lebanon).",
   "engines": {
     "node": ">=20.0.0"
   },
@@ -19,8 +19,9 @@
     "db:push": "prisma db push",
     "db:seed": "tsx prisma/seed.ts",
     "db:studio": "prisma studio",
-    "db:reset": "rm -f prisma/dev.db && prisma db push && npm run db:seed",
-    "setup": "prisma generate && prisma db push && npm run db:seed"
+    "db:reset": "rm -f prisma/dev.db && prisma db push && npm run db:seed && npm run db:import-archive",
+    "setup": "prisma generate && prisma db push && npm run db:seed && npm run db:import-archive",
+    "db:import-archive": "tsx prisma/import-archive.ts"
   },
   "dependencies": {
     "@prisma/client": "6.19.3",
