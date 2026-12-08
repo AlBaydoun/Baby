@@ -235,9 +235,23 @@ Now install, create the tables, load the starter content, and build:
 npm ci
 npx prisma generate
 npx prisma db push
-npm run db:seed      # first deploy only — creates your admin account
+npm run db:seed              # first deploy only — creates your admin account
+npm run db:import-archive    # first deploy only — loads the association's photographs
 npm run build
 ```
+
+> **Why the second command matters.** The association's own photographs live in
+> `content/archive/` in the repository, but the served WebP sizes under
+> `public/uploads/` and the database rows that point at them are *not* committed
+> — they are generated. `npm run db:import-archive` reads the originals,
+> regenerates every size and blur placeholder, and creates the albums, the
+> before/after comparisons and the two YouTube entries. Skip it and the gallery,
+> the comparison sliders and the centre's project page come up empty.
+>
+> It is keyed on a SHA-256 of each file, so re-running it never re-processes or
+> duplicates anything. It does re-apply the alt text and captions from
+> `prisma/archive/manifest.ts`, so if you later edit those in the admin, don't
+> re-run it — or make the edit in the manifest instead.
 
 > **If the build is killed** with no error, the VPS ran out of memory. Add swap
 > as root and build again:
@@ -436,9 +450,13 @@ Next.js for you. There is no server to patch, no PM2, no Certbot.
    `NEXT_PUBLIC_ALLOW_INDEXING` in the platform's environment settings.
 4. Add `humansduty.com` as a custom domain there; it will give you DNS records.
 5. In hPanel → Domains → DNS records, enter those records.
+6. Run `npm run db:seed` and `npm run db:import-archive` once against that
+   database — from the platform's shell, or locally with `DATABASE_URL` pointed
+   at it. Without them there is no admin account and no photographs.
 
 One caveat that decides it: these platforms have **ephemeral filesystems**, so
-`public/uploads` is wiped on every deploy. Before going this route, move media
-to object storage — the upload pipeline is isolated in
-`src/lib/media/upload.ts` for exactly this reason, and only that file needs to
-change. On a VPS the disk persists, so uploads work as-is.
+`public/uploads` is wiped on every deploy — both the media staff upload through
+the admin and the sizes `db:import-archive` generates from `content/archive/`.
+Before going this route, move media to object storage — the upload pipeline is
+isolated in `src/lib/media/upload.ts` for exactly this reason, and only that
+file needs to change. On a VPS the disk persists, so uploads work as-is.
