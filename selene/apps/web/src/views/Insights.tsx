@@ -28,7 +28,7 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
   const daysTo80 = cumulative.findIndex((p) => p >= 0.8);
 
   const premenstrual = prediction.symptomModels
-    .filter((m) => m.anchor === 'premenstrual' && m.cyclesSeen >= 2)
+    .filter((m) => m.anchor === 'premenstrual' && m.cyclesSeen >= 2 && m.typicalDay <= 10)
     .slice(0, 8);
 
   return (

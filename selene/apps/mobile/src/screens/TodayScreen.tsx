@@ -20,9 +20,16 @@ const HORMONES = [
   { key: 'lh', label: 'LH', color: PHASE_COLORS.ovulation.bright },
 ] as const;
 
-export function TodayScreen({ prediction, onLog }: { prediction: Prediction; onLog: () => void }) {
+export function TodayScreen({
+  prediction,
+  onLog,
+  showHero = true,
+}: {
+  prediction: Prediction;
+  onLog: () => void;
+  showHero?: boolean;
+}) {
   const color = PHASE_COLORS[prediction.phase];
-  const days = diffDays(prediction.today, prediction.nextPeriod.date);
 
   const upcoming = Object.entries(prediction.symptomForecast)
     .map(([id, forecast]) => {
@@ -36,36 +43,7 @@ export function TodayScreen({ prediction, onLog }: { prediction: Prediction; onL
 
   return (
     <View style={{ gap: 18 }}>
-      <View style={{ alignItems: 'center', paddingTop: 26, gap: 6 }}>
-        <CycleRing prediction={prediction}>
-          <Text style={styles.eyebrow}>Cycle day</Text>
-          <Text
-            style={{
-              fontFamily: T.mono,
-              fontSize: 78,
-              lineHeight: 84,
-              fontWeight: '300',
-              color: T.ink,
-              letterSpacing: -4,
-            }}
-          >
-            {prediction.cycleDay ?? 1}
-          </Text>
-          <PhasePill phase={prediction.phase} />
-        </CycleRing>
-
-        <Animated.Text entering={FadeInDown.delay(320)} style={[styles.h1, { textAlign: 'center', marginTop: 14 }]}>
-          {prediction.daysLate > 0
-            ? `Period ${prediction.daysLate} day${prediction.daysLate === 1 ? '' : 's'} late`
-            : days === 0
-              ? 'Period expected today'
-              : `Period ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
-        </Animated.Text>
-        <Animated.Text entering={FadeIn.delay(420)} style={styles.small}>
-          {formatShort(prediction.nextPeriod.earliest)} – {formatShort(prediction.nextPeriod.latest)} ·{' '}
-          {Math.round(prediction.nextPeriod.confidence * 100)}% confidence
-        </Animated.Text>
-      </View>
+      {showHero ? <Hero prediction={prediction} /> : null}
 
       <Card delay={120}>
         <CardHead
@@ -168,5 +146,44 @@ export function TodayScreen({ prediction, onLog }: { prediction: Prediction; onL
         </Text>
       </Card>
     </View>
+  );
+}
+
+/** Cycle ring + headline. Shown at the top of Today on iPhone, and pinned in
+ *  the side pane on iPad so it stays visible whichever tab is open. */
+export function Hero({ prediction, size = 280 }: { prediction: Prediction; size?: number }) {
+  const days = diffDays(prediction.today, prediction.nextPeriod.date);
+  return (
+      <View style={{ alignItems: 'center', paddingTop: 26, gap: 6 }}>
+        <CycleRing prediction={prediction} size={size}>
+          <Text style={[styles.eyebrow, { color: T.ink2, textShadowColor: '#000', textShadowRadius: 8 }]}>Cycle day</Text>
+          <Text
+            style={{
+              fontFamily: T.mono,
+              fontSize: 78,
+              lineHeight: 84,
+              fontWeight: '300',
+              color: T.ink,
+              letterSpacing: -4,
+            }}
+          >
+            {prediction.cycleDay ?? 1}
+          </Text>
+          <PhasePill phase={prediction.phase} />
+        </CycleRing>
+
+        <Animated.Text entering={FadeInDown.delay(320)} style={[styles.h1, { textAlign: 'center', marginTop: 14 }]}>
+          {prediction.daysLate > 0
+            ? `Period ${prediction.daysLate} day${prediction.daysLate === 1 ? '' : 's'} late`
+            : days === 0
+              ? 'Period expected today'
+              : `Period ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
+        </Animated.Text>
+        <Animated.Text entering={FadeIn.delay(420)} style={styles.small}>
+          {formatShort(prediction.nextPeriod.earliest)} – {formatShort(prediction.nextPeriod.latest)} ·{' '}
+          {Math.round(prediction.nextPeriod.confidence * 100)}% confidence
+        </Animated.Text>
+      </View>
+
   );
 }

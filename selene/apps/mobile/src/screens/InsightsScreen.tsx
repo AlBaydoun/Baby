@@ -25,7 +25,7 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
   const y = (v: number) => (1 - (v - lo) / (hi - lo)) * (H - 18) + 4;
 
   const premenstrual = prediction.symptomModels
-    .filter((m) => m.anchor === 'premenstrual' && m.cyclesSeen >= 2)
+    .filter((m) => m.anchor === 'premenstrual' && m.cyclesSeen >= 2 && m.typicalDay <= 10)
     .slice(0, 6);
 
   return (

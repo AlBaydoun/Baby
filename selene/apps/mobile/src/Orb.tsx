@@ -10,7 +10,20 @@ import { FRAG, PHASE_COLORS, VERT, diffDays, hexToRgb01, type Prediction } from 
  * and the browser render the identical surface. Only the plumbing differs:
  * `endFrameEXP` instead of an implicit swap, and no DOM to size against.
  */
-export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseToken: number }) {
+export function Orb({
+  prediction,
+  pulseToken,
+  still = false,
+}: {
+  prediction: Prediction;
+  pulseToken: number;
+  /** Reduce-motion: freeze the surface and only redraw while easing to a new state. */
+  still?: boolean;
+}) {
+  const stillRef = useRef(still);
+  stillRef.current = still;
+  // Frames left to draw in still mode; topped up whenever the target changes.
+  const settleFrames = useRef(90);
   const target = useRef({
     colorA: [0.7, 0.55, 1] as number[],
     colorB: [0.2, 0.15, 0.5] as number[],
@@ -51,10 +64,14 @@ export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseT
       glow: prediction.nextPeriod.confidence,
       progress: prediction.phaseProgress,
     };
-  }, [prediction, phase]);
+    settleFrames.current = 90;
+  }, [prediction, phase, still]);
 
   useEffect(() => {
-    if (pulseToken > 0) pulse.current = 1;
+    if (pulseToken > 0) {
+      pulse.current = 1;
+      settleFrames.current = 90;
+    }
   }, [pulseToken]);
 
   useEffect(
@@ -104,9 +121,6 @@ export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseT
       quality: u('uQuality'),
     };
 
-    const w = gl.drawingBufferWidth;
-    const h = gl.drawingBufferHeight;
-    gl.viewport(0, 0, w, h);
 
     const shown = { ...target.current };
     const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
@@ -119,6 +133,21 @@ export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseT
     let frames = 0;
 
     const render = () => {
+      frameHandle.current = requestAnimationFrame(render);
+      // In still mode, park once the surface has settled: no point burning
+      // battery redrawing an identical frame.
+      if (stillRef.current) {
+        if (settleFrames.current <= 0) {
+          last = Date.now();
+          return;
+        }
+        settleFrames.current--;
+      }
+      // Read the size every frame: rotating an iPad or entering Split View
+      // resizes the drawing buffer under us.
+      const w = gl.drawingBufferWidth;
+      const h = gl.drawingBufferHeight;
+      gl.viewport(0, 0, w, h);
       const now = Date.now();
       const dt = Math.min((now - last) / 1000, 0.1);
       last = now;
@@ -146,7 +175,7 @@ export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseT
       pulse.current = Math.max(0, pulse.current - dt * 1.6);
 
       gl.uniform2f(loc.res, w, h);
-      gl.uniform1f(loc.time, (now - start) / 1000);
+      gl.uniform1f(loc.time, stillRef.current ? 12 : (now - start) / 1000);
       gl.uniform2f(loc.pointer, 0, 0);
       gl.uniform3fv(loc.colorA, shown.colorA);
       gl.uniform3fv(loc.colorB, shown.colorB);
@@ -160,7 +189,6 @@ export function Orb({ prediction, pulseToken }: { prediction: Prediction; pulseT
 
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       gl.endFrameEXP();
-      frameHandle.current = requestAnimationFrame(render);
     };
 
     render();

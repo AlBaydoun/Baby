@@ -122,17 +122,49 @@ npm run dev      # web app at http://localhost:5173
 npm run build    # -> apps/web/dist/index.html, one self-contained file
 ```
 
-### Mobile
+### iPhone and iPad
+
+`apps/mobile` is a native app for iPhone and iPad, built with Expo. On iPad it splits into two
+panes: the cycle ring and orb are pinned on the left, and the active tab scrolls on the right.
+It supports every orientation plus Split View and Slide Over. On iPhone it is a single column.
+
+There are three ways to get it onto a device, from quickest to most permanent.
+
+**1. Try it in Expo Go. No Apple account or Mac needed.**
+Install *Expo Go* from the App Store on the iPhone or iPad. Then, on any computer with Node 20+:
 
 ```bash
-cd apps/mobile
+cd selene/apps/mobile
 npm install
-npm start        # then press i for iOS, a for Android, or scan with Expo Go
+npm start            # or: npm start -- --tunnel  (if the phone is on a different network)
 ```
 
-The mobile app shares `@selene/core` and the GLSL shader with the web build, so both platforms
-render the same orb and forecast the same dates. It is typechecked but has **not** been run on
-a physical device or simulator in this environment — treat the first device build as unverified.
+Scan the QR code with the iPhone camera. The app opens inside Expo Go.
+
+**2. Install it as a real app through TestFlight or the App Store.**
+You need an [Apple Developer Program](https://developer.apple.com/programs/) membership
+($99/year) and a free [Expo](https://expo.dev) account. No Mac is required: EAS builds in the cloud.
+
+```bash
+npm install -g eas-cli
+cd selene/apps/mobile
+eas login
+eas build --platform ios --profile production   # cloud build, signs with your Apple account
+eas submit --platform ios                       # uploads to App Store Connect
+```
+
+Then add yourself as a tester in TestFlight and install it on the iPhone and iPad. The bundle ID is
+`app.selene.cycle`. Change it in `app.json` if it is already taken.
+
+**3. Add the web version to the Home Screen.**
+Host `apps/web/dist/index.html` anywhere static, such as GitHub Pages. Open it in Safari, then
+tap Share → *Add to Home Screen*. It opens full screen with its own icon and works offline.
+
+What has been verified here: the app typechecks, `expo-doctor` passes all 18 checks, and
+`expo export --platform ios` produces the full Hermes bundle (878 modules). The same component
+tree has been rendered at iPhone 15 Pro and iPad Pro 11 sizes through React Native Web
+(`scripts/shoot-mobile.mjs`). It has **not** run on physical hardware or an iOS Simulator,
+since that needs a Mac or an EAS build. Treat the first device run as the real test.
 
 ### The single-file web build
 
