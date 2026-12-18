@@ -1,0 +1,20 @@
+{
+  "name": "selene",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Selene — a menstrual cycle tracker with a symptom-aware prediction engine. Web, iOS and Android.",
+  "workspaces": [
+    "packages/*",
+    "apps/web"
+  ],
+  "scripts": {
+    "test": "npm run test --workspace @selene/core",
+    "typecheck": "npm run typecheck --workspace @selene/core && npm run typecheck --workspace @selene/web",
+    "dev": "npm run dev --workspace @selene/web",
+    "build": "npm run build --workspace @selene/web",
+    "mobile": "npm --prefix apps/mobile run start"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
