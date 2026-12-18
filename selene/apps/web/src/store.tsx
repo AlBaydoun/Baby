@@ -10,6 +10,7 @@ import {
 } from 'react';
 import {
   DEFAULT_SETTINGS,
+  daysWord,
   deserialize,
   emptyData,
   generateDemoLogs,
@@ -25,7 +26,7 @@ import {
   type Settings,
 } from '@selene/core';
 
-const STORAGE_KEY = 'selene.v1';
+const STORAGE_KEY = 'marina.v1';
 
 interface Store {
   logs: DayLog[];
@@ -152,11 +153,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       importJson: (raw) => {
         try {
           const next = deserialize(raw);
-          if (!next.logs.length) return { ok: false, message: 'That file has no logged days in it.' };
+          if (!next.logs.length) return { ok: false, message: 'В этом файле нет записанных дней.' };
           setData({ ...next, settings: { ...next.settings, demo: false } });
-          return { ok: true, message: `Imported ${next.logs.length} days.` };
+          return { ok: true, message: `Импортировано: ${daysWord(next.logs.length)}.` };
         } catch {
-          return { ok: false, message: "That file isn't a Selene export." };
+          return { ok: false, message: 'Этот файл не является экспортом Marina.' };
         }
       },
       exportJson: () => serialize(data),

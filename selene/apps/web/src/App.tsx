@@ -15,11 +15,11 @@ import { SettingsPanel } from './views/Settings';
 type Tab = 'today' | 'wheel' | 'log' | 'forecast' | 'insights';
 
 const TABS: { id: Tab; label: string; glyph: string }[] = [
-  { id: 'today', label: 'Today', glyph: '◍' },
-  { id: 'wheel', label: 'Cycle', glyph: '◎' },
-  { id: 'log', label: 'Log', glyph: '＋' },
-  { id: 'forecast', label: 'Ahead', glyph: '≋' },
-  { id: 'insights', label: 'Data', glyph: '◫' },
+  { id: 'today', label: 'Сегодня', glyph: '◍' },
+  { id: 'wheel', label: 'Цикл', glyph: '◎' },
+  { id: 'log', label: 'Запись', glyph: '＋' },
+  { id: 'forecast', label: 'Прогноз', glyph: '≋' },
+  { id: 'insights', label: 'Данные', glyph: '◫' },
 ];
 
 export function App() {
@@ -64,7 +64,7 @@ export function App() {
             style={{ paddingTop: 'max(18px, env(safe-area-inset-top))' }}
           >
             <span className="eyebrow" style={{ letterSpacing: '0.32em' }}>
-              SELENE
+              MARINA
             </span>
             <button
               type="button"
@@ -72,7 +72,7 @@ export function App() {
               style={{ padding: '7px 12px', fontSize: 12 }}
               onClick={() => setSettingsOpen(true)}
             >
-              Settings
+              Настройки
             </button>
           </header>
 
@@ -105,7 +105,7 @@ export function App() {
         </main>
       </div>
 
-      <nav className="nav" role="tablist" aria-label="Sections">
+      <nav className="nav" role="tablist" aria-label="Разделы">
         {TABS.map((t) => (
           <button
             key={t.id}

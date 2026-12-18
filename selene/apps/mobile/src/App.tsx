@@ -23,11 +23,11 @@ import { SettingsScreen } from './screens/SettingsScreen';
 type Tab = 'today' | 'cycle' | 'log' | 'ahead' | 'data' | 'settings';
 
 const TABS: { id: Tab; label: string; glyph: string }[] = [
-  { id: 'today', label: 'Today', glyph: '◍' },
-  { id: 'cycle', label: 'Cycle', glyph: '◎' },
-  { id: 'log', label: 'Log', glyph: '＋' },
-  { id: 'ahead', label: 'Ahead', glyph: '≋' },
-  { id: 'data', label: 'Data', glyph: '◫' },
+  { id: 'today', label: 'Сегодня', glyph: '◍' },
+  { id: 'cycle', label: 'Цикл', glyph: '◎' },
+  { id: 'log', label: 'Запись', glyph: '＋' },
+  { id: 'ahead', label: 'Прогноз', glyph: '≋' },
+  { id: 'data', label: 'Данные', glyph: '◫' },
 ];
 
 /** Width at which the layout splits into a pinned hero pane and a content
@@ -74,15 +74,15 @@ function Shell() {
 
   const header = (
     <View style={[styles.row, styles.between, { marginBottom: 8 }]}>
-      <Text style={[styles.eyebrow, { letterSpacing: 4 }]}>SELENE</Text>
+      <Text style={[styles.eyebrow, { letterSpacing: 4 }]}>MARINA</Text>
       <Pressable
         accessibilityRole="button"
-        accessibilityLabel="Settings"
+        accessibilityLabel="Настройки"
         onPress={() => setTab(tab === 'settings' ? 'today' : 'settings')}
         style={[styles.chip, { paddingVertical: 7 }]}
       >
         <Text style={{ fontSize: 12, fontWeight: '600', color: T.ink }}>
-          {tab === 'settings' ? 'Done' : 'Settings'}
+          {tab === 'settings' ? 'Готово' : 'Настройки'}
         </Text>
       </Pressable>
     </View>

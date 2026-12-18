@@ -55,7 +55,7 @@ export function CycleScreen({
   const total = daysInMonth(month);
   const lead = (weekday(first) - settings.weekStart + 7) % 7;
   const heads =
-    settings.weekStart === 1 ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+    settings.weekStart === 1 ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
   const cells: (ISODate | null)[] = [
     ...Array.from({ length: lead }, () => null),
     ...Array.from({ length: total }, (_, i) => addDays(first, i)),
@@ -69,10 +69,10 @@ export function CycleScreen({
             {monthName(month)} <Text style={{ color: T.ink3 }}>{month.slice(0, 4)}</Text>
           </Text>
           <View style={styles.row}>
-            <Pressable accessibilityLabel="Previous month" onPress={() => setMonth((m) => addMonths(m, -1))} style={styles.chip}>
+            <Pressable accessibilityLabel="Предыдущий месяц" onPress={() => setMonth((m) => addMonths(m, -1))} style={styles.chip}>
               <Text style={{ color: T.ink }}>←</Text>
             </Pressable>
-            <Pressable accessibilityLabel="Next month" onPress={() => setMonth((m) => addMonths(m, 1))} style={styles.chip}>
+            <Pressable accessibilityLabel="Следующий месяц" onPress={() => setMonth((m) => addMonths(m, 1))} style={styles.chip}>
               <Text style={{ color: T.ink }}>→</Text>
             </Pressable>
           </View>
@@ -138,13 +138,13 @@ export function CycleScreen({
       </Card>
 
       <Card>
-        <CardHead title="Key" />
+        <CardHead title="Обозначения" />
         <View style={{ gap: 8 }}>
           {[
-            { c: FLOW_COLORS[3], label: 'Logged flow' },
-            { c: PHASE_COLORS.menstrual.bright, label: 'Predicted period' },
-            { c: PHASE_COLORS.fertile.bright, label: 'Fertile window' },
-            { c: PHASE_COLORS.ovulation.bright, label: 'Estimated ovulation' },
+            { c: FLOW_COLORS[3], label: 'Отмеченные выделения' },
+            { c: PHASE_COLORS.menstrual.bright, label: 'Прогноз менструации' },
+            { c: PHASE_COLORS.fertile.bright, label: 'Фертильное окно' },
+            { c: PHASE_COLORS.ovulation.bright, label: 'Ожидаемая овуляция' },
           ].map((k) => (
             <View key={k.label} style={styles.row}>
               <View style={{ width: 10, height: 10, borderRadius: 3, backgroundColor: k.c }} />

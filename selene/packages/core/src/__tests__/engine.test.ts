@@ -14,6 +14,9 @@ import {
   generateDemoLogs,
   highestDensityInterval,
   isValidISO,
+  formatShort,
+  plural,
+  relativeDays,
   kalmanLocalTrend,
   mergeLogs,
   predict,
@@ -47,6 +50,19 @@ describe('dates', () => {
     assert.equal(isValidISO('2026-13-01'), false);
     assert.equal(isValidISO('2026-8-1'), false);
     assert.equal(isValidISO('2026-02-28'), true);
+  });
+
+  test('Russian plurals pick the right form for every ending', () => {
+    const f: [string, string, string] = ['день', 'дня', 'дней'];
+    const cases: [number, string][] = [
+      [1, 'день'], [2, 'дня'], [4, 'дня'], [5, 'дней'], [11, 'дней'], [12, 'дней'],
+      [14, 'дней'], [21, 'день'], [22, 'дня'], [25, 'дней'], [101, 'день'], [111, 'дней'],
+    ];
+    for (const [n, want] of cases) assert.equal(plural(n, f), want, `${n}`);
+    assert.equal(relativeDays('2026-12-18', '2026-12-30'), 'через 12 дней');
+    assert.equal(relativeDays('2026-12-18', '2026-12-21'), 'через 3 дня');
+    assert.equal(relativeDays('2026-12-18', '2026-12-17'), 'вчера');
+    assert.equal(formatShort('2026-12-28'), '28 дек');
   });
 
   test('weekday is anchored correctly', () => {

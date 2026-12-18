@@ -4,6 +4,8 @@ import {
   SYMPTOM_BY_ID,
   addDays,
   diffDays,
+  WEEKDAYS_SHORT,
+  formatLong,
   formatShort,
   weekday,
   type Prediction,
@@ -12,8 +14,8 @@ import { CATEGORY_COLORS, PHASE_COLORS, rgba } from '../theme';
 import { Card, CardHead, Empty, Segmented } from '../ui';
 
 const HORIZONS = [
-  { value: '30', label: '30 days' },
-  { value: '60', label: '60 days' },
+  { value: '30', label: '30 дней' },
+  { value: '60', label: '60 дней' },
 ] as const;
 
 /**
@@ -51,8 +53,8 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
     return (
       <Card delay={0.02}>
         <Empty
-          title="Nothing to forecast yet"
-          body="Once a symptom has shown up across a couple of cycles, the model learns where in the cycle it lives and projects it forward from there. Log how you feel for a few weeks and this fills in."
+          title="Пока нечего прогнозировать"
+          body="Когда симптом появится в паре циклов, модель узнает, в какой части цикла он живёт, и спроецирует его вперёд. Отмечайте самочувствие несколько недель — и здесь появится прогноз."
         />
       </Card>
     );
@@ -68,9 +70,9 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
       <Card delay={0.02}>
         <div className="card-head">
           <div>
-            <h2 className="h2">Symptom forecast</h2>
+            <h2 className="h2">Прогноз симптомов</h2>
             <p className="small" style={{ marginTop: 4 }}>
-              From {formatShort(prediction.today)}
+              С {formatLong(prediction.today)}
             </p>
           </div>
           <Segmented
@@ -86,19 +88,19 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
         <div style={{ marginBottom: 10 }}>
           <div className="row between" style={{ marginBottom: 4 }}>
             <span className="tick" style={{ fontSize: 9, color: 'var(--ink-4)' }}>
-              PREDICTED WINDOWS
+              ПРОГНОЗ ОКОН
             </span>
             <span className="legend" style={{ gap: 10 }}>
               {showFertileBand ? (
                 <span className="legend-item">
                   <span className="swatch" style={{ background: PHASE_COLORS.fertile.bright }} />
-                  Fertile
+                  Фертильность
                 </span>
               ) : null}
               {periodStart < days ? (
                 <span className="legend-item">
                   <span className="swatch" style={{ background: PHASE_COLORS.menstrual.bright }} />
-                  Period
+                  Менструация
                 </span>
               ) : null}
             </span>
@@ -159,7 +161,7 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
                     <span style={{ fontSize: 12.5, color: 'var(--ink-2)' }}>{def?.label ?? row.id}</span>
                   </span>
                   <span className="num" style={{ fontSize: 10.5, color: 'var(--ink-4)' }}>
-                    peak {Math.round(row.peak * 100)}%
+                    пик {Math.round(row.peak * 100)}%
                   </span>
                 </div>
                 <div
@@ -207,14 +209,14 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
         </div>
 
         <p className="footnote" style={{ marginTop: 14 }}>
-          Each cell is the probability that symptom shows up that day, averaged over every possible
-          start date for your next period. Where the model is unsure, the bands blur — that softness
-          is the uncertainty, not a rendering choice.
+          Каждая клетка — вероятность, что симптом появится в этот день, усреднённая по всем
+          возможным датам начала следующей менструации. Где модель не уверена, полосы размываются —
+          эта мягкость и есть неопределённость, а не эффект отрисовки.
         </p>
       </Card>
 
       <Card delay={0.1}>
-        <CardHead title="Next 14 days" />
+        <CardHead title="Ближайшие 14 дней" />
         <div className="stack" style={{ gap: 2 }}>
           {Array.from({ length: 14 }, (_, i) => {
             const date = addDays(prediction.today, i);
@@ -225,7 +227,7 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
               .slice(0, 3);
             const isPeriod = i >= periodStart && i <= periodEnd;
             const isFertile = i >= fertileStart && i <= fertileEnd;
-            const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday(date)];
+            const dayName = WEEKDAYS_SHORT[weekday(date)];
             return (
               <motion.div
                 key={date}
@@ -249,16 +251,16 @@ export function ForecastView({ prediction }: { prediction: Prediction }) {
                 </span>
                 <span style={{ fontSize: 12.5, color: 'var(--ink-2)', flex: 1 }}>
                   {isPeriod ? (
-                    <span style={{ color: PHASE_COLORS.menstrual.bright }}>Period expected</span>
+                    <span style={{ color: PHASE_COLORS.menstrual.bright }}>Ожидается менструация</span>
                   ) : top.length ? (
                     top.map((t) => SYMPTOM_BY_ID[t.id]?.label ?? t.id).join(' · ')
                   ) : (
-                    <span style={{ color: 'var(--ink-4)' }}>quiet</span>
+                    <span style={{ color: 'var(--ink-4)' }}>спокойно</span>
                   )}
                 </span>
                 {isFertile && !isPeriod ? (
                   <span className="tick" style={{ fontSize: 9, color: PHASE_COLORS.fertile.bright }}>
-                    FERTILE
+                    ФЕРТИЛЬНО
                   </span>
                 ) : null}
               </motion.div>

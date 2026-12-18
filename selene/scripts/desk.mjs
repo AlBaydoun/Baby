@@ -1,10 +1,11 @@
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
 import { resolve } from 'node:path';
 const file = 'file://' + resolve('/home/user/Baby/selene/apps/web/dist/index.html');
 // WebGL off on purpose: this pass checks the two-pane desktop layout *and*
 // the no-WebGL fallback ground in one go, and keeps the CPU free for clicks.
 const b = await chromium.launch({
-  executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  executablePath: undefined,
   args: ['--disable-webgl', '--disable-webgl2', '--no-sandbox'],
 });
 const problems = [];
@@ -15,10 +16,10 @@ page.on('pageerror', (e) => problems.push('pageerror: ' + e.message));
 await page.goto(file, { waitUntil: 'load' });
 await page.waitForTimeout(1500);
 await page.screenshot({ path: '/home/user/Baby/selene/.shots/desktop-today.png' });
-await page.getByRole('tab', { name: 'Data' }).click();
+await page.getByRole('tab', { name: 'Данные' }).click();
 await page.waitForTimeout(1600);
 await page.screenshot({ path: '/home/user/Baby/selene/.shots/desktop-data.png' });
-await page.getByRole('button', { name: 'Settings' }).click();
+await page.getByRole('button', { name: 'Настройки' }).click();
 await page.waitForTimeout(900);
 await page.screenshot({ path: '/home/user/Baby/selene/.shots/desktop-settings.png' });
 await b.close();

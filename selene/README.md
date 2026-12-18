@@ -1,4 +1,12 @@
-# Selene
+# Marina
+
+**Open it:** https://albaydoun.github.io/Baby/ — on iPhone or iPad, open that link in Safari, tap
+Share → *Add to Home Screen*, and it installs as a full-screen app with its own icon that also works
+offline.
+
+The interface is in **Russian**. (Code, comments and this README stay in English. The source
+directory and package names are still `selene`, the project's working name; nothing user-facing
+uses it.)
 
 A menstrual cycle tracker that learns **when your symptoms happen** and predicts your next
 period from them — not just from a calendar average.
@@ -157,8 +165,9 @@ Then add yourself as a tester in TestFlight and install it on the iPhone and iPa
 `app.selene.cycle`. Change it in `app.json` if it is already taken.
 
 **3. Add the web version to the Home Screen.**
-Host `apps/web/dist/index.html` anywhere static, such as GitHub Pages. Open it in Safari, then
-tap Share → *Add to Home Screen*. It opens full screen with its own icon and works offline.
+It is hosted at https://albaydoun.github.io/Baby/. Open it in Safari, then tap Share → *Add to Home
+Screen*. It opens full screen with its own icon and works offline. To redeploy after changes, run
+`scripts/deploy-pages.sh`, which builds the web app and publishes it to the `gh-pages` branch.
 
 What has been verified here: the app typechecks, `expo-doctor` passes all 18 checks, and
 `expo export --platform ios` produces the full Hermes bundle (878 modules). The same component

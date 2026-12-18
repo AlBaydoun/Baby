@@ -8,6 +8,7 @@ import {
   diffDays,
   formatShort,
   monthName,
+  plural,
   startOfMonth,
   weekday,
   type DayLog,
@@ -132,8 +133,8 @@ function OrbitalWheel({
   const periodDay = cycleDay + diffDays(prediction.today, prediction.nextPeriod.date);
   const ovuDay = cycleDay + diffDays(prediction.today, prediction.ovulation.date);
   const marks = [
-    { day: periodDay, color: PHASE_COLORS.menstrual.bright, label: 'Period' },
-    { day: ovuDay, color: PHASE_COLORS.ovulation.bright, label: 'Ovulation' },
+    { day: periodDay, color: PHASE_COLORS.menstrual.bright, label: 'Менструация' },
+    { day: ovuDay, color: PHASE_COLORS.ovulation.bright, label: 'Овуляция' },
   ].filter((m) => m.day >= 1 && m.day <= length + 1);
 
   return (
@@ -144,7 +145,7 @@ function OrbitalWheel({
       onPointerUp={onUp}
       onPointerCancel={onUp}
     >
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Cycle shown as a tilted orbit">
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Цикл в виде наклонной орбиты">
         <ellipse cx={cx} cy={cy + ry * 0.9} rx={rx * 0.86} ry={ry * 0.34} fill="rgba(0,0,0,0.34)" filter="blur(6px)" />
 
         {strokes.map((s, i) => (
@@ -218,10 +219,10 @@ function OrbitalWheel({
         </g>
 
         <text className="tick" x={cx} y={cy - 4} textAnchor="middle" fill="var(--ink-3)">
-          {length} DAYS
+          {length} {plural(length, ['ДЕНЬ', 'ДНЯ', 'ДНЕЙ'])}
         </text>
         <text className="tick" x={cx} y={cy + 8} textAnchor="middle" fill="var(--ink-4)">
-          DRAG TO SPIN
+          ПОТЯНИТЕ, ЧТОБЫ ВРАЩАТЬ
         </text>
       </svg>
 
@@ -285,7 +286,7 @@ function MonthGrid({
   const total = daysInMonth(month);
   const weekStart = settings.weekStart;
   const lead = (weekday(first) - weekStart + 7) % 7;
-  const heads = weekStart === 1 ? ['M', 'T', 'W', 'T', 'F', 'S', 'S'] : ['S', 'M', 'T', 'W', 'T', 'F', 'S'];
+  const heads = weekStart === 1 ? ['Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб', 'Вс'] : ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
 
   const cells: (ISODate | null)[] = [
     ...Array.from({ length: lead }, () => null),
@@ -319,7 +320,7 @@ function MonthGrid({
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
               transition={{ delay: Math.min(i * 0.006, 0.35), duration: 0.3 }}
-              aria-label={`${formatShort(date)}${has ? ', logged' : ''}`}
+              aria-label={`${formatShort(date)}${has ? ', есть отметки' : ''}`}
             >
               {Number(date.slice(8, 10))}
               {Object.keys(log.symptoms ?? {}).length ? (
@@ -345,7 +346,7 @@ export function WheelView({
   return (
     <>
       <Card delay={0.05}>
-        <CardHead title="This cycle" aside={`${prediction.stats.n} tracked`} />
+        <CardHead title="Этот цикл" aside={`циклов в истории: ${prediction.stats.n}`} />
         <OrbitalWheel
           prediction={prediction}
           onPick={(cycleDay) =>
@@ -365,7 +366,7 @@ export function WheelView({
               className="btn ghost"
               style={{ padding: '6px 11px' }}
               onClick={() => setMonth((m) => addMonths(m, -1))}
-              aria-label="Previous month"
+              aria-label="Предыдущий месяц"
             >
               ←
             </button>
@@ -374,7 +375,7 @@ export function WheelView({
               className="btn ghost"
               style={{ padding: '6px 11px' }}
               onClick={() => setMonth((m) => addMonths(m, 1))}
-              aria-label="Next month"
+              aria-label="Следующий месяц"
             >
               →
             </button>
@@ -384,22 +385,22 @@ export function WheelView({
         <div className="legend" style={{ marginTop: 16 }}>
           <span className="legend-item">
             <span className="swatch" style={{ background: FLOW_COLORS[3] }} />
-            Logged flow
+            Отмеченные выделения
           </span>
           <span className="legend-item">
             <span
               className="swatch"
               style={{ background: rgba(PHASE_COLORS.menstrual.bright, 0.22), border: `1px solid ${rgba(PHASE_COLORS.menstrual.bright, 0.5)}` }}
             />
-            Predicted
+            Прогноз
           </span>
           <span className="legend-item">
             <span className="swatch" style={{ background: rgba(PHASE_COLORS.fertile.bright, 0.28) }} />
-            Fertile
+            Фертильность
           </span>
           <span className="legend-item">
             <span className="swatch" style={{ background: PHASE_COLORS.ovulation.bright }} />
-            Ovulation
+            Овуляция
           </span>
         </div>
       </Card>

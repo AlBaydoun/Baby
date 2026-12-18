@@ -1,4 +1,4 @@
-import { formatShort, relativeDays } from './date';
+import { DAY_FORMS, daysWord, formatShort, plural, relativeDays } from './date';
 import { SYMPTOM_BY_ID } from './symptoms';
 import { usableCycles } from './cycles';
 import type {
@@ -22,6 +22,12 @@ export interface InsightInput {
   phase: Phase;
 }
 
+const CYCLE_FORMS: [string, string, string] = ['цикл', 'цикла', 'циклов'];
+const CYCLE_GEN_FORMS: [string, string, string] = ['цикле', 'циклах', 'циклах'];
+const cycles = (n: number) => `${n} ${plural(n, CYCLE_FORMS)}`;
+const inCycles = (n: number) => `${n} ${plural(n, CYCLE_GEN_FORMS)}`;
+const fmt = (x: number) => x.toFixed(1).replace('.', ',');
+
 /**
  * Turn the model into plain-language observations.
  *
@@ -31,9 +37,9 @@ export interface InsightInput {
  * calmly rather than as an alarm.
  */
 export function buildInsights(input: InsightInput): Insight[] {
-  const { stats, cycles, symptomModels, daysLate, nextPeriod, today } = input;
+  const { stats, cycles: allCycles, symptomModels, daysLate, nextPeriod, today } = input;
   const out: Insight[] = [];
-  const complete = usableCycles(cycles);
+  const complete = usableCycles(allCycles);
   const n = complete.length;
 
   // ---- data coverage -----------------------------------------------------
@@ -41,15 +47,15 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'no-data',
       level: 'info',
-      title: 'Starting from the textbook',
-      body: 'With no complete cycles logged yet, predictions use a population average of 28.5 days. Log one period start and end, and the model switches to your own pattern.',
+      title: 'Пока по учебнику',
+      body: 'Полных циклов ещё нет, поэтому прогноз опирается на среднее значение — 28,5 дня. Отметьте начало и конец одной менструации, и модель перейдёт на ваш собственный ритм.',
     });
   } else if (n < 3) {
     out.push({
       id: 'thin-data',
       level: 'info',
-      title: `Learning your pattern — ${n} cycle${n === 1 ? '' : 's'} in`,
-      body: 'Estimates are still pulled toward the population average. Around the third or fourth logged cycle they become mostly yours, and the predicted range narrows noticeably.',
+      title: `Изучаю ваш ритм — ${cycles(n)} за плечами`,
+      body: 'Оценки пока тянутся к среднему по популяции. Примерно с третьего-четвёртого цикла они становятся в основном вашими, и окно прогноза заметно сужается.',
     });
   }
 
@@ -59,10 +65,10 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'late',
       level: severe ? 'attention' : 'notice',
-      title: `${daysLate} day${daysLate === 1 ? '' : 's'} past the usual point`,
+      title: `Задержка: ${daysWord(daysLate)}`,
       body: severe
-        ? 'A cycle running a week or more long happens for plenty of ordinary reasons — travel, illness, stress, sleep disruption, changes in training or weight. If pregnancy is possible, a test is the fastest way to rule it in or out, and a repeatedly missed period is worth mentioning to a clinician.'
-        : 'Still well within normal variation. The prediction has already shifted to account for it.',
+        ? 'Цикл, удлинившийся на неделю и больше, бывает по самым обычным причинам — поездки, болезнь, стресс, недосып, изменения в нагрузках или весе. Если беременность возможна, тест — самый быстрый способ это проверить. Повторяющиеся задержки стоит обсудить с врачом.'
+        : 'Это всё ещё в пределах обычных колебаний. Прогноз уже сдвинулся с учётом задержки.',
       clinical: severe,
     });
   }
@@ -74,16 +80,16 @@ export function buildInsights(input: InsightInput): Insight[] {
       out.push({
         id: 'irregular',
         level: 'notice',
-        title: 'Cycle length varies a lot',
-        body: `Your cycles have ranged from ${stats.shortest} to ${stats.longest} days. Wide variation makes any date prediction a range rather than a point — which is why the forecast shows a band. Persistent irregularity is something a clinician can help look into.`,
+        title: 'Длина цикла сильно меняется',
+        body: `Ваши циклы длились от ${stats.shortest} до ${stats.longest} ${plural(stats.longest ?? 0, DAY_FORMS)}. При таком разбросе любой прогноз — это диапазон, а не точка, поэтому он показан полосой. Устойчивую нерегулярность может помочь разобрать врач.`,
         clinical: spread >= 16,
       });
     } else if (stats.regularity >= 78) {
       out.push({
         id: 'regular',
         level: 'info',
-        title: `Unusually steady — ${stats.regularity}/100`,
-        body: `Your cycle length holds within about ±${stats.sdLength.toFixed(1)} days. That regularity is what lets the model predict this tightly.`,
+        title: `Очень стабильный цикл — ${stats.regularity}/100`,
+        body: `Длина вашего цикла держится в пределах примерно ±${fmt(stats.sdLength)} дня. Именно эта стабильность позволяет прогнозировать так точно.`,
       });
     }
   }
@@ -93,8 +99,8 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'short-cycles',
       level: 'attention',
-      title: 'Cycles are running short',
-      body: `Your average is about ${stats.meanLength.toFixed(1)} days. Cycles consistently under 21 days are worth raising with a clinician — it's a common thing to check and usually straightforward to look into.`,
+      title: 'Циклы короткие',
+      body: `В среднем около ${fmt(stats.meanLength)} дня. Если цикл стабильно короче 21 дня, об этом стоит сказать врачу — это частая и обычно несложная проверка.`,
       clinical: true,
     });
   }
@@ -102,8 +108,8 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'long-cycles',
       level: 'attention',
-      title: 'Cycles are running long',
-      body: `Your average is about ${stats.meanLength.toFixed(1)} days. Consistently over 35 days is another pattern clinicians like to know about.`,
+      title: 'Циклы длинные',
+      body: `В среднем около ${fmt(stats.meanLength)} дня. Циклы стабильно длиннее 35 дней — ещё одна закономерность, о которой врачу полезно знать.`,
       clinical: true,
     });
   }
@@ -114,8 +120,8 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'short-luteal',
       level: 'notice',
-      title: 'Short luteal phase',
-      body: `From your confirmed ovulation days, the gap to the next period averages about ${stats.lutealLength.toFixed(1)} days. Under roughly 10 days is worth a mention if you're trying to conceive.`,
+      title: 'Короткая лютеиновая фаза',
+      body: `По подтверждённым дням овуляции до следующей менструации проходит в среднем около ${fmt(stats.lutealLength)} дня. Если вы планируете беременность, фазу короче примерно 10 дней стоит упомянуть врачу.`,
       clinical: true,
     });
   }
@@ -125,20 +131,20 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: 'long-bleed',
       level: 'notice',
-      title: 'Periods lasting a week or more',
-      body: `Bleeding averages ${stats.meanBleedDays.toFixed(1)} days. Consistently over 7 days is another one to raise, particularly alongside heavy flow or fatigue.`,
+      title: 'Менструация длится неделю и дольше',
+      body: `Кровотечение в среднем длится ${fmt(stats.meanBleedDays)} дня. Если это стабильно больше 7 дней, особенно при обильных выделениях или усталости, стоит сказать об этом врачу.`,
       clinical: true,
     });
   }
 
   // ---- drift -------------------------------------------------------------
   if (n >= 5 && Math.abs(stats.trendPerCycle) >= 0.55) {
-    const dir = stats.trendPerCycle > 0 ? 'lengthening' : 'shortening';
+    const dir = stats.trendPerCycle > 0 ? 'удлиняются' : 'укорачиваются';
     out.push({
       id: 'trend',
       level: 'info',
-      title: `Cycles are slowly ${dir}`,
-      body: `About ${Math.abs(stats.trendPerCycle).toFixed(1)} days per cycle across your recent history. The forecast follows this drift instead of averaging it away.`,
+      title: `Циклы постепенно ${dir}`,
+      body: `Примерно на ${fmt(Math.abs(stats.trendPerCycle))} дня за цикл по недавней истории. Прогноз следует за этим сдвигом, а не усредняет его.`,
     });
   }
 
@@ -151,8 +157,8 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: `symptom-${m.symptomId}`,
       level: 'info',
-      title: `${label} arrives about ${m.typicalDay} day${m.typicalDay === 1 ? '' : 's'} before bleeding`,
-      body: `Seen in ${m.cyclesSeen} cycle${m.cyclesSeen === 1 ? '' : 's'}. Because it tracks the *end* of your cycle rather than a fixed calendar day, logging it actually moves the prediction.`,
+      title: `${label}: примерно за ${daysWord(m.typicalDay)} до менструации`,
+      body: `Замечено в ${inCycles(m.cyclesSeen)}. Этот симптом привязан к *концу* цикла, а не к дате в календаре, поэтому когда вы его отмечаете, прогноз действительно сдвигается.`,
     });
   }
 
@@ -164,8 +170,8 @@ export function buildInsights(input: InsightInput): Insight[] {
     out.push({
       id: `symptom-onset-${m.symptomId}`,
       level: 'info',
-      title: `${label} peaks around cycle day ${m.typicalDay}`,
-      body: `Logged in ${m.cyclesSeen} cycle${m.cyclesSeen === 1 ? '' : 's'}, most often at intensity ${m.meanIntensity.toFixed(1)} of 3.`,
+      title: `${label}: пик около ${m.typicalDay}-го дня цикла`,
+      body: `Отмечено в ${inCycles(m.cyclesSeen)}, чаще всего с интенсивностью ${fmt(m.meanIntensity)} из 3.`,
     });
   }
 
@@ -173,8 +179,8 @@ export function buildInsights(input: InsightInput): Insight[] {
   out.unshift({
     id: 'next-period',
     level: 'info',
-    title: `Next period ${relativeDays(today, nextPeriod.date)}`,
-    body: `Most likely ${formatShort(nextPeriod.date)}, with an 80% window of ${formatShort(nextPeriod.earliest)} to ${formatShort(nextPeriod.latest)}. Confidence ${Math.round(nextPeriod.confidence * 100)}%.`,
+    title: `Следующая менструация ${relativeDays(today, nextPeriod.date)}`,
+    body: `Вероятнее всего ${formatShort(nextPeriod.date)}, окно 80%: ${formatShort(nextPeriod.earliest)} – ${formatShort(nextPeriod.latest)}. Уверенность ${Math.round(nextPeriod.confidence * 100)}%.`,
   });
 
   return out;

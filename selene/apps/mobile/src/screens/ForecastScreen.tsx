@@ -6,6 +6,8 @@ import {
   SYMPTOM_BY_ID,
   addDays,
   diffDays,
+  WEEKDAYS_SHORT,
+  formatLong,
   formatShort,
   rgba,
   weekday,
@@ -45,10 +47,10 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
     return (
       <View style={{ paddingTop: 8 }}>
         <Card>
-          <CardHead title="Nothing to forecast yet" />
+          <CardHead title="Пока нечего прогнозировать" />
           <Text style={styles.body}>
-            Once a symptom has shown up across a couple of cycles, the model learns where in the cycle it
-            lives and projects it forward. Log how you feel for a few weeks and this fills in.
+            Когда симптом появится в паре циклов, модель узнает, в какой части цикла он живёт, и
+            спроецирует его вперёд. Отмечайте самочувствие несколько недель — и здесь появится прогноз.
           </Text>
         </Card>
       </View>
@@ -60,8 +62,8 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
       <Card>
         <View style={[styles.row, styles.between]}>
           <View>
-            <Text style={styles.h2}>Symptom forecast</Text>
-            <Text style={[styles.small, { marginTop: 2 }]}>From {formatShort(prediction.today)}</Text>
+            <Text style={styles.h2}>Прогноз симптомов</Text>
+            <Text style={[styles.small, { marginTop: 2 }]}>С {formatLong(prediction.today)}</Text>
           </View>
           <View style={[styles.row, { gap: 4 }]}>
             {([30, 60] as const).map((d) => (
@@ -77,7 +79,7 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
                   backgroundColor: days === d ? 'rgba(255,255,255,0.1)' : 'transparent',
                 }}
               >
-                <Text style={[styles.eyebrow, { color: days === d ? T.ink : T.ink3 }]}>{d} days</Text>
+                <Text style={[styles.eyebrow, { color: days === d ? T.ink : T.ink3 }]}>{d} дней</Text>
               </Pressable>
             ))}
           </View>
@@ -122,7 +124,7 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
                     <Text style={{ fontSize: 12.5, color: T.ink2 }}>{def?.label ?? row.id}</Text>
                   </View>
                   <Text style={{ fontFamily: T.mono, fontSize: 10.5, color: T.ink4 }}>
-                    peak {Math.round(row.peak * 100)}%
+                    пик {Math.round(row.peak * 100)}%
                   </Text>
                 </View>
                 <View style={{ flexDirection: 'row', gap: 1, height: 16, borderRadius: 4, overflow: 'hidden' }}>
@@ -145,13 +147,13 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
         </View>
 
         <Text style={styles.footnote}>
-          Each cell is the chance that symptom shows up that day, averaged over every possible start date for
-          your next period. Where the model is unsure, the bands blur.
+          Каждая клетка — шанс, что симптом появится в этот день, усреднённый по всем возможным датам
+          начала следующей менструации. Где модель не уверена, полосы размываются.
         </Text>
       </Card>
 
       <Card>
-        <CardHead title="Next 14 days" />
+        <CardHead title="Ближайшие 14 дней" />
         <View style={{ gap: 2 }}>
           {Array.from({ length: 14 }, (_, i) => {
             const date = addDays(prediction.today, i);
@@ -162,7 +164,7 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
               .slice(0, 3);
             const isPeriod = i >= periodStart && i <= periodEnd;
             const isFertile = i >= fertileStart && i <= fertileEnd;
-            const dayName = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][weekday(date)];
+            const dayName = WEEKDAYS_SHORT[weekday(date)];
             return (
               <View
                 key={date}
@@ -185,10 +187,10 @@ export function ForecastScreen({ prediction }: { prediction: Prediction }) {
                 </Text>
                 <Text style={{ flex: 1, fontSize: 12.5, color: isPeriod ? PHASE_COLORS.menstrual.bright : top.length ? T.ink2 : T.ink4 }}>
                   {isPeriod
-                    ? 'Period expected'
+                    ? 'Ожидается менструация'
                     : top.length
                       ? top.map((t) => SYMPTOM_BY_ID[t.id]?.label ?? t.id).join(' · ')
-                      : 'quiet'}
+                      : 'спокойно'}
                 </Text>
               </View>
             );

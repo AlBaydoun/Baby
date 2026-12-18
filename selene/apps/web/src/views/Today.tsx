@@ -3,7 +3,9 @@ import {
   PHASE_BLURBS,
   PHASE_LABELS,
   SYMPTOM_BY_ID,
+  daysWord,
   diffDays,
+  formatLong,
   formatShort,
   relativeDays,
   type Prediction,
@@ -15,9 +17,9 @@ import { useStore } from '../store';
 
 /** Hormones worth showing on the home screen, in the order they peak. */
 const HORMONE_ROWS = [
-  { key: 'estrogen', label: 'Estrogen', color: PHASE_COLORS.follicular.bright },
-  { key: 'progesterone', label: 'Progesterone', color: PHASE_COLORS.luteal.bright },
-  { key: 'lh', label: 'LH', color: PHASE_COLORS.ovulation.bright },
+  { key: 'estrogen', label: 'Эстроген', color: PHASE_COLORS.follicular.bright },
+  { key: 'progesterone', label: 'Прогестерон', color: PHASE_COLORS.luteal.bright },
+  { key: 'lh', label: 'ЛГ', color: PHASE_COLORS.ovulation.bright },
 ] as const;
 
 export function Hero({ prediction, compact = false }: { prediction: Prediction; compact?: boolean }) {
@@ -27,7 +29,7 @@ export function Hero({ prediction, compact = false }: { prediction: Prediction; 
   return (
     <div className="hero" style={compact ? { paddingTop: 24 } : undefined}>
       <CycleRing prediction={prediction} size={compact ? 260 : 300}>
-        <span className="eyebrow">Cycle day</span>
+        <span className="eyebrow">День цикла</span>
         <span
           className="day-number"
           style={{ ['--phase-glow' as string]: rgba(color.bright, 0.45) }}
@@ -55,10 +57,10 @@ export function Hero({ prediction, compact = false }: { prediction: Prediction; 
         transition={{ delay: 0.5, duration: 0.6 }}
       >
         {prediction.daysLate > 0
-          ? `Period ${prediction.daysLate} day${prediction.daysLate === 1 ? '' : 's'} late`
+          ? `Задержка ${daysWord(prediction.daysLate)}`
           : days === 0
-            ? 'Period expected today'
-            : `Period ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
+            ? 'Менструация ожидается сегодня'
+            : `Менструация ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
       </motion.p>
       <motion.p
         className="small"
@@ -67,7 +69,7 @@ export function Hero({ prediction, compact = false }: { prediction: Prediction; 
         transition={{ delay: 0.68, duration: 0.6 }}
       >
         {formatShort(prediction.nextPeriod.earliest)} – {formatShort(prediction.nextPeriod.latest)} ·{' '}
-        {Math.round(prediction.nextPeriod.confidence * 100)}% confidence
+        {Math.round(prediction.nextPeriod.confidence * 100)}% уверенности
       </motion.p>
     </div>
   );
@@ -96,7 +98,7 @@ export function TodayView({ prediction, onLog }: { prediction: Prediction; onLog
       <Card delay={0.55}>
         <CardHead
           title={PHASE_LABELS[prediction.phase]}
-          aside={`${Math.round(prediction.phaseProgress * 100)}% through`}
+          aside={`пройдено ${Math.round(prediction.phaseProgress * 100)}%`}
         />
         <p className="body">{PHASE_BLURBS[prediction.phase]}</p>
         <div style={{ display: 'grid', gap: 12, marginTop: 16 }}>
@@ -111,14 +113,14 @@ export function TodayView({ prediction, onLog }: { prediction: Prediction; onLog
           ))}
         </div>
         <p className="footnote" style={{ marginTop: 14 }}>
-          Hormone levels are modelled from the shape of your predicted cycle, not measured.
+          Уровни гормонов смоделированы по форме вашего прогнозируемого цикла, а не измерены.
         </p>
       </Card>
 
       <Card delay={0.62}>
         <CardHead
-          title="Today"
-          aside={loggedCount ? `${loggedCount} logged` : 'nothing logged yet'}
+          title="Сегодня"
+          aside={loggedCount ? `отмечено: ${loggedCount}` : 'пока ничего не отмечено'}
         />
         {loggedCount ? (
           <div className="chip-grid">
@@ -137,21 +139,21 @@ export function TodayView({ prediction, onLog }: { prediction: Prediction; onLog
           </div>
         ) : (
           <p className="body">
-            The model gets sharper with every day you record. Even a single tap — how you slept, whether
-            you're bloated — feeds the timing it learns.
+            Модель точнее с каждым отмеченным днём. Даже одно касание — как вы спали, есть ли
+            вздутие — помогает ей узнать ваш ритм.
           </p>
         )}
         <div className="btn-row" style={{ marginTop: 16 }}>
           <button type="button" className="btn primary" onClick={onLog}>
-            Log today
+            Отметить сегодня
           </button>
-          {settings.demo ? <span className="small" style={{ alignSelf: 'center' }}>Sample data loaded</span> : null}
+          {settings.demo ? <span className="small" style={{ alignSelf: 'center' }}>Загружены демо-данные</span> : null}
         </div>
       </Card>
 
       {upcoming.length ? (
         <Card delay={0.69}>
-          <CardHead title="What's likely next" aside="next 5 days" />
+          <CardHead title="Что вероятно дальше" aside="ближайшие 5 дней" />
           <div style={{ display: 'grid', gap: 12 }}>
             {upcoming.map((s, i) => {
               const def = SYMPTOM_BY_ID[s.id];
@@ -190,31 +192,31 @@ export function TodayView({ prediction, onLog }: { prediction: Prediction; onLog
             })}
           </div>
           <p className="footnote" style={{ marginTop: 14 }}>
-            Learned from when these showed up in your own past cycles, weighted by how consistently
-            they land.
+            Выучено по тому, когда эти симптомы появлялись в ваших прошлых циклах, с учётом того,
+            насколько стабильно они повторяются.
           </p>
         </Card>
       ) : null}
 
       <Card delay={0.76}>
         <CardHead
-          title={prediction.ovulationPassed ? 'Fertile window' : 'Fertile window'}
-          aside={settings.goal === 'avoid' ? 'awareness' : undefined}
+          title="Фертильное окно"
+          aside={settings.goal === 'avoid' ? 'для осведомлённости' : undefined}
         />
         {prediction.ovulationPassed && prediction.nextCycleFertileWindow ? (
           <p className="body">
-            This cycle's window has passed — ovulation was estimated for{' '}
-            {formatShort(prediction.ovulation.date)}. The next one is expected around{' '}
-            {formatShort(prediction.nextCycleFertileWindow.start)} to{' '}
-            {formatShort(prediction.nextCycleFertileWindow.end)}, though that estimate carries the
-            uncertainty of your next period date on top of everything else.
+            Окно этого цикла уже прошло — овуляция, по оценке, была{' '}
+            {formatLong(prediction.ovulation.date)}. Следующее ожидается примерно с{' '}
+            {formatShort(prediction.nextCycleFertileWindow.start)} по{' '}
+            {formatShort(prediction.nextCycleFertileWindow.end)}, хотя в эту оценку добавляется ещё и
+            неопределённость даты следующей менструации.
           </p>
         ) : (
           <p className="body">
-            Most likely {formatShort(prediction.fertileWindow.start)} to{' '}
-            {formatShort(prediction.fertileWindow.end)}, peaking around{' '}
-            {formatShort(prediction.fertileWindow.peak)}. Ovulation is estimated for{' '}
-            {formatShort(prediction.ovulation.date)}
+            Вероятнее всего с {formatShort(prediction.fertileWindow.start)} по{' '}
+            {formatShort(prediction.fertileWindow.end)}, пик около{' '}
+            {formatLong(prediction.fertileWindow.peak)}. Овуляция ожидается{' '}
+            {formatLong(prediction.ovulation.date)}
             {prediction.ovulation.earliest !== prediction.ovulation.latest
               ? ` (${formatShort(prediction.ovulation.earliest)}\u2013${formatShort(prediction.ovulation.latest)})`
               : ''}
@@ -222,17 +224,17 @@ export function TodayView({ prediction, onLog }: { prediction: Prediction; onLog
           </p>
         )}
         <p className="footnote" style={{ marginTop: 12 }}>
-          Predicted windows are estimates from your history. They are not a contraceptive method and
-          cannot rule out pregnancy.
+          Прогнозируемые окна — это оценка по вашей истории. Это не метод контрацепции, и такой
+          прогноз не исключает беременность.
         </p>
       </Card>
 
       <p className="footnote" style={{ padding: '4px 4px 0' }}>
-        Everything you log stays on this device — there is no account and no server.{' '}
+        Всё, что вы отмечаете, остаётся на этом устройстве — без аккаунта и без сервера.{' '}
         {prediction.stats.n > 0
-          ? `Working from ${prediction.stats.n} complete cycle${prediction.stats.n === 1 ? '' : 's'}.`
-          : 'Log a period start to begin.'}{' '}
-        Recalculated {formatShort(prediction.today)}.
+          ? `Полных циклов в расчёте: ${prediction.stats.n}.`
+          : 'Отметьте начало менструации, чтобы начать.'}{' '}
+        Пересчитано {formatLong(prediction.today)}.
       </p>
     </>
   );

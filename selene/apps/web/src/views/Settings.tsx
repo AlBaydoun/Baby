@@ -1,12 +1,12 @@
 import { useRef, useState } from 'react';
-import { toCsv, type Settings } from '@selene/core';
+import { daysWord, toCsv, type Settings } from '@selene/core';
 import { THEMES, type ThemeName } from '../theme';
 import { useStore } from '../store';
 
 const GOALS: { value: Settings['goal']; label: string; blurb: string }[] = [
-  { value: 'track', label: 'Understand my cycle', blurb: 'Balanced view of everything.' },
-  { value: 'conceive', label: 'Trying to conceive', blurb: 'Fertile window and ovulation up front.' },
-  { value: 'avoid', label: 'Avoiding pregnancy', blurb: 'Fertile days flagged for awareness only.' },
+  { value: 'track', label: 'Понимать свой цикл', blurb: 'Сбалансированный обзор всего.' },
+  { value: 'conceive', label: 'Планирую беременность', blurb: 'Фертильное окно и овуляция на первом плане.' },
+  { value: 'avoid', label: 'Избегаю беременности', blurb: 'Фертильные дни отмечены только для информации.' },
 ];
 
 function download(name: string, content: string, type: string) {
@@ -29,16 +29,16 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
     <div className="stack" style={{ gap: 22 }}>
       <div className="row between">
         <h2 className="h2" id="settings-title">
-          Settings
+          Настройки
         </h2>
         <button type="button" className="btn ghost" style={{ padding: '6px 12px' }} onClick={onClose}>
-          Done
+          Готово
         </button>
       </div>
 
       <section>
         <p className="eyebrow" style={{ marginBottom: 10 }}>
-          What are you tracking for
+          Для чего вы отслеживаете цикл
         </p>
         <div className="stack" style={{ gap: 8 }}>
           {GOALS.map((g) => (
@@ -67,7 +67,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
       <section>
         <p className="eyebrow" style={{ marginBottom: 10 }}>
-          Palette
+          Палитра
         </p>
         <div className="chip-grid">
           {(Object.keys(THEMES) as ThemeName[]).map((t) => (
@@ -96,23 +96,23 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
       <section>
         <p className="eyebrow" style={{ marginBottom: 10 }}>
-          Display
+          Отображение
         </p>
         <div className="stack" style={{ gap: 8 }}>
           <ToggleRow
-            label="Show fertility estimates"
-            hint="Fertile window, ovulation and conception odds."
+            label="Показывать оценку фертильности"
+            hint="Фертильное окно, овуляция и шанс зачатия."
             value={settings.showFertility}
             onChange={(v) => setSettings({ showFertility: v })}
           />
           <ToggleRow
-            label="Reduce motion"
-            hint="Stills the background and cuts animation to fades."
+            label="Меньше движения"
+            hint="Останавливает фон и заменяет анимацию плавным появлением."
             value={settings.reducedMotion}
             onChange={(v) => setSettings({ reducedMotion: v })}
           />
           <ToggleRow
-            label="Weeks start on Monday"
+            label="Неделя начинается с понедельника"
             value={settings.weekStart === 1}
             onChange={(v) => setSettings({ weekStart: v ? 1 : 0 })}
           />
@@ -121,29 +121,29 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
       <section>
         <p className="eyebrow" style={{ marginBottom: 6 }}>
-          Your data
+          Ваши данные
         </p>
         <p className="small" style={{ marginBottom: 12 }}>
-          {logs.length} days recorded, stored only in this browser. Nothing is uploaded and there is no
-          account — which also means clearing site data deletes it, so export if it matters to you.
+          Записано {daysWord(logs.length)}, всё хранится только в этом браузере. Ничего не отправляется,
+          аккаунта нет — поэтому очистка данных сайта удалит записи. Сделайте экспорт, если они важны.
         </p>
         <div className="btn-row">
           <button
             type="button"
             className="btn"
-            onClick={() => download('selene-export.json', exportJson(), 'application/json')}
+            onClick={() => download('marina-export.json', exportJson(), 'application/json')}
           >
-            Export JSON
+            Экспорт JSON
           </button>
           <button
             type="button"
             className="btn"
-            onClick={() => download('selene-export.csv', toCsv(logs), 'text/csv')}
+            onClick={() => download('marina-export.csv', toCsv(logs), 'text/csv')}
           >
-            Export CSV
+            Экспорт CSV
           </button>
           <button type="button" className="btn" onClick={() => fileRef.current?.click()}>
-            Import
+            Импорт
           </button>
           <input
             ref={fileRef}
@@ -168,7 +168,7 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
       <section>
         <p className="eyebrow" style={{ marginBottom: 10 }}>
-          Sample data
+          Демо-данные
         </p>
         <div className="btn-row">
           <button
@@ -176,10 +176,10 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
             className="btn"
             onClick={() => {
               loadDemo();
-              setMessage('Loaded nine cycles of sample history.');
+              setMessage('Загружено девять циклов демо-истории.');
             }}
           >
-            Load sample history
+            Загрузить демо-историю
           </button>
           {confirmClear ? (
             <button
@@ -188,14 +188,14 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
               onClick={() => {
                 clearAll();
                 setConfirmClear(false);
-                setMessage('Everything cleared.');
+                setMessage('Все данные удалены.');
               }}
             >
-              Tap again to erase everything
+              Нажмите ещё раз, чтобы удалить всё
             </button>
           ) : (
             <button type="button" className="btn danger" onClick={() => setConfirmClear(true)}>
-              Clear all data
+              Удалить все данные
             </button>
           )}
         </div>
@@ -205,10 +205,10 @@ export function SettingsPanel({ onClose }: { onClose: () => void }) {
 
       <section>
         <p className="footnote">
-          Selene estimates from your own history. It is not a medical device, not a diagnosis, and not
-          a contraceptive method — predicted fertile windows cannot rule out pregnancy. If your cycle
-          changes sharply, your period stops, bleeding is unusually heavy or painful, or something
-          simply feels wrong, talk to a clinician rather than an app.
+          Marina делает оценки по вашей собственной истории. Это не медицинское изделие, не диагноз и
+          не метод контрацепции — прогноз фертильного окна не исключает беременность. Если цикл резко
+          изменился, менструации прекратились, кровотечение необычно обильное или болезненное или
+          просто что-то не так — обратитесь к врачу, а не к приложению.
         </p>
       </section>
     </div>

@@ -1,13 +1,13 @@
 import React, { useState } from 'react';
 import { Pressable, Share, Switch, Text, View } from 'react-native';
-import { serialize, type Settings } from '@selene/core';
+import { daysWord, serialize, type Settings } from '@selene/core';
 import { Card, CardHead, T, styles } from '../ui';
 import { useStore } from '../store';
 
 const GOALS: { value: Settings['goal']; label: string; blurb: string }[] = [
-  { value: 'track', label: 'Understand my cycle', blurb: 'Balanced view of everything.' },
-  { value: 'conceive', label: 'Trying to conceive', blurb: 'Fertile window and ovulation up front.' },
-  { value: 'avoid', label: 'Avoiding pregnancy', blurb: 'Fertile days flagged for awareness only.' },
+  { value: 'track', label: 'Понимать свой цикл', blurb: 'Сбалансированный обзор всего.' },
+  { value: 'conceive', label: 'Планирую беременность', blurb: 'Фертильное окно и овуляция на первом плане.' },
+  { value: 'avoid', label: 'Избегаю беременности', blurb: 'Фертильные дни отмечены только для информации.' },
 ];
 
 export function SettingsScreen() {
@@ -20,18 +20,18 @@ export function SettingsScreen() {
       // The share sheet lets the user save to Files, AirDrop it to a Mac, or
       // mail it to themselves — no file-system permission needed.
       await Share.share({
-        title: 'Selene export',
+        title: 'Экспорт Marina',
         message: serialize({ version: 1, logs, settings, updatedAt: new Date().toISOString() }),
       });
     } catch {
-      setMessage("Couldn't open the share sheet.");
+      setMessage('Не удалось открыть меню «Поделиться».');
     }
   };
 
   return (
     <View style={{ gap: 18, paddingTop: 8 }}>
       <Card>
-        <CardHead title="What are you tracking for" />
+        <CardHead title="Для чего вы отслеживаете цикл" />
         <View style={{ gap: 8 }}>
           {GOALS.map((g) => {
             const active = settings.goal === g.value;
@@ -59,48 +59,48 @@ export function SettingsScreen() {
       </Card>
 
       <Card>
-        <CardHead title="Display" />
+        <CardHead title="Отображение" />
         <ToggleRow
-          label="Show fertility estimates"
+          label="Показывать оценку фертильности"
           value={settings.showFertility}
           onChange={(v) => setSettings({ showFertility: v })}
         />
         <ToggleRow
-          label="Reduce motion"
-          hint="Stills the background orb."
+          label="Меньше движения"
+          hint="Останавливает анимацию фона."
           value={settings.reducedMotion}
           onChange={(v) => setSettings({ reducedMotion: v })}
         />
         <ToggleRow
-          label="Weeks start on Monday"
+          label="Неделя начинается с понедельника"
           value={settings.weekStart === 1}
           onChange={(v) => setSettings({ weekStart: v ? 1 : 0 })}
         />
       </Card>
 
       <Card>
-        <CardHead title="Your data" aside={`${logs.length} days`} />
+        <CardHead title="Ваши данные" aside={`записано: ${daysWord(logs.length)}`} />
         <Text style={styles.small}>
-          Stored only on this device. No account, no server. Deleting the app deletes your history, so
-          export if it matters to you.
+          Хранится только на этом устройстве. Без аккаунта и без сервера. Удаление приложения удалит
+          историю, поэтому сделайте экспорт, если она важна.
         </Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          <Button label="Export" onPress={exportData} />
+          <Button label="Экспорт" onPress={exportData} />
           <Button
-            label="Load sample history"
+            label="Загрузить демо-историю"
             onPress={() => {
               loadDemo();
-              setMessage('Loaded nine cycles of sample history.');
+              setMessage('Загружено девять циклов демо-истории.');
             }}
           />
           <Button
-            label={confirmClear ? 'Tap again to erase everything' : 'Clear all data'}
+            label={confirmClear ? 'Нажмите ещё раз, чтобы удалить всё' : 'Удалить все данные'}
             danger
             onPress={() => {
               if (!confirmClear) return setConfirmClear(true);
               clearAll();
               setConfirmClear(false);
-              setMessage('Everything cleared.');
+              setMessage('Все данные удалены.');
             }}
           />
         </View>
@@ -108,9 +108,9 @@ export function SettingsScreen() {
       </Card>
 
       <Text style={[styles.footnote, { paddingHorizontal: 4 }]}>
-        Selene estimates from your own history. It is not a medical device, not a diagnosis, and not a
-        contraceptive method. Predicted fertile windows cannot rule out pregnancy. If your cycle changes
-        sharply or something feels wrong, talk to a clinician.
+        Marina делает оценки по вашей собственной истории. Это не медицинское изделие, не диагноз и не
+        метод контрацепции — прогноз фертильного окна не исключает беременность. Если цикл резко
+        изменился или что-то не так, обратитесь к врачу.
       </Text>
     </View>
   );

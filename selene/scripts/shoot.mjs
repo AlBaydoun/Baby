@@ -10,7 +10,8 @@
  *
  *   node scripts/shoot.mjs [outDir]
  */
-import { chromium } from 'playwright';
+import { createRequire } from 'node:module';
+const { chromium } = createRequire(import.meta.url)(process.env.PLAYWRIGHT ?? 'playwright');
 import { mkdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,7 +22,7 @@ const out = resolve(process.argv[2] ?? resolve(here, '../.shots'));
 mkdirSync(out, { recursive: true });
 
 const browser = await chromium.launch({
-  executablePath: process.env.CHROME ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  executablePath: process.env.CHROME ?? undefined,
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--no-sandbox'],
 });
 
@@ -51,7 +52,7 @@ const phone = { width: 402, height: 874 };
 // Live surface, no interaction required.
 await shoot('phone-today-live', { viewport: phone, motion: 'no-preference', settle: 4000 });
 
-for (const tab of ['Cycle', 'Log', 'Ahead', 'Data']) {
+for (const tab of ['Цикл', 'Запись', 'Прогноз', 'Данные']) {
   await shoot(`phone-${tab.toLowerCase()}`, {
     viewport: phone,
     steps: async (page) => {
@@ -64,7 +65,7 @@ for (const tab of ['Cycle', 'Log', 'Ahead', 'Data']) {
 await shoot('phone-data-scrolled', {
   viewport: phone,
   steps: async (page) => {
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await page.getByRole('tab', { name: 'Данные' }).click();
     await page.waitForTimeout(1200);
     await page.mouse.wheel(0, 1500);
     await page.waitForTimeout(900);
@@ -75,7 +76,7 @@ await shoot('desktop', {
   viewport: { width: 1440, height: 900 },
   scale: 1.5,
   steps: async (page) => {
-    await page.getByRole('tab', { name: 'Data' }).click();
+    await page.getByRole('tab', { name: 'Данные' }).click();
     await page.waitForTimeout(1400);
   },
 });
@@ -83,7 +84,7 @@ await shoot('desktop', {
 await shoot('settings', {
   viewport: phone,
   steps: async (page) => {
-    await page.getByRole('button', { name: 'Settings' }).click();
+    await page.getByRole('button', { name: 'Настройки' }).click();
     await page.waitForTimeout(800);
   },
 });

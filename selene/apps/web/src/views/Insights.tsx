@@ -5,7 +5,9 @@ import {
   buildCycles,
   cumulativeStartProbability,
   diffDays,
+  daysWord,
   formatShort,
+  plural,
   type Prediction,
 } from '@selene/core';
 import { CycleHistory, HormoneCurves, PredictionPmf, SymptomRing, FertilityStrip } from '../charts';
@@ -13,6 +15,10 @@ import { PHASE_COLORS, rgba } from '../theme';
 import { Card, CardHead, Segmented, Stat } from '../ui';
 import { useStore } from '../store';
 import { phaseSegments } from '../CycleRing';
+
+/** Russian uses a decimal comma: «30,2». */
+const inCycles = (n: number) => `${n} ${plural(n, ['цикле', 'циклах', 'циклах'])}`;
+const f1 = (x: number) => x.toFixed(1).replace('.', ',');
 
 export function InsightsView({ prediction }: { prediction: Prediction }) {
   const { logs } = useStore();
@@ -34,14 +40,14 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
   return (
     <>
       <Card delay={0.02}>
-        <CardHead title="Your numbers" aside={`${stats.n} complete cycles`} />
+        <CardHead title="Ваши показатели" aside={`полных циклов: ${stats.n}`} />
         <div className="stat-grid">
-          <Stat label="Cycle length" value={stats.meanLength.toFixed(1)} unit="d" />
-          <Stat label="Variation" value={`±${stats.sdLength.toFixed(1)}`} unit="d" />
-          <Stat label="Period" value={stats.meanBleedDays.toFixed(1)} unit="d" />
-          <Stat label="Luteal phase" value={stats.lutealLength.toFixed(1)} unit="d" />
+          <Stat label="Длина цикла" value={f1(stats.meanLength)} unit="дн" />
+          <Stat label="Разброс" value={`±${f1(stats.sdLength)}`} unit="дн" />
+          <Stat label="Менструация" value={f1(stats.meanBleedDays)} unit="дн" />
+          <Stat label="Лютеиновая фаза" value={f1(stats.lutealLength)} unit="дн" />
           <Stat
-            label="Regularity"
+            label="Регулярность"
             value={stats.regularity}
             unit="/100"
             tone={
@@ -53,65 +59,66 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
             }
           />
           <Stat
-            label="Range"
+            label="Диапазон"
             value={stats.shortest && stats.longest ? `${stats.shortest}–${stats.longest}` : '—'}
-            unit={stats.shortest ? 'd' : undefined}
+            unit={stats.shortest ? 'дн' : undefined}
           />
         </div>
         {Math.abs(stats.trendPerCycle) >= 0.2 ? (
           <p className="small" style={{ marginTop: 14 }}>
-            Trending {stats.trendPerCycle > 0 ? 'longer' : 'shorter'} by{' '}
-            <span className="num">{Math.abs(stats.trendPerCycle).toFixed(2)}</span> days per cycle. The
-            forecast follows this drift rather than averaging it out.
+            Циклы {stats.trendPerCycle > 0 ? 'удлиняются' : 'укорачиваются'} примерно на{' '}
+            <span className="num">{Math.abs(stats.trendPerCycle).toFixed(2).replace('.', ',')}</span> дня за цикл.
+            Прогноз следует за этим сдвигом, а не усредняет его.
           </p>
         ) : null}
       </Card>
 
       <Card delay={0.08}>
-        <CardHead title="Cycle history" aside="last 14" />
+        <CardHead title="История циклов" aside="последние 14" />
         <CycleHistory cycles={cycles} mean={stats.meanLength} sd={stats.sdLength} />
         <p className="footnote" style={{ marginTop: 10 }}>
-          The band is ±1 standard deviation around your recency-weighted average. Dashed columns are
-          cycles the model treats as suspect — usually a missed log rather than a real 50-day cycle.
+          Полоса — ±1 стандартное отклонение вокруг вашего среднего с упором на недавние циклы.
+          Пунктиром показаны циклы, которым модель не доверяет, — обычно это пропущенная отметка, а не
+          настоящий 50-дневный цикл.
         </p>
       </Card>
 
       <Card delay={0.14}>
         <CardHead
-          title="When the next period starts"
-          aside={`${Math.round(prediction.nextPeriod.confidence * 100)}% confidence`}
+          title="Когда начнётся менструация"
+          aside={`уверенность ${Math.round(prediction.nextPeriod.confidence * 100)}%`}
         />
         <PredictionPmf event={prediction.nextPeriod} today={prediction.today} />
         <div className="stat-grid" style={{ marginTop: 14 }}>
-          <Stat label="Most likely" value={formatShort(prediction.nextPeriod.date)} />
+          <Stat label="Вероятнее всего" value={formatShort(prediction.nextPeriod.date)} />
           <Stat
-            label="80% window"
+            label="Окно 80%"
             value={`${diffDays(prediction.nextPeriod.earliest, prediction.nextPeriod.latest) + 1}`}
-            unit="d wide"
+            unit="дн"
           />
           <Stat
-            label="80% chance by"
+            label="С вероятностью 80% к"
             value={daysTo80 >= 0 ? formatShort(prediction.fertility[daysTo80]?.date ?? prediction.nextPeriod.latest) : '—'}
           />
         </div>
         <p className="footnote" style={{ marginTop: 12 }}>
-          This is the model's full posterior, not a single guess. Its width is the honest answer to
-          "how sure are you" — a narrow spike means your cycle is highly predictable, a broad hump
-          means it genuinely isn't.
+          Это полное апостериорное распределение модели, а не одна догадка. Его ширина — честный
+          ответ на вопрос «насколько вы уверены»: узкий пик значит, что цикл хорошо предсказуем,
+          широкий холм — что действительно нет.
         </p>
       </Card>
 
       {prediction.symptomModels.length ? (
         <Card delay={0.2}>
           <div className="card-head">
-            <h2 className="h2">Symptom signature</h2>
+            <h2 className="h2">Карта симптомов</h2>
             <Segmented
               layoutId="ring-mode"
               value={ringMode}
               onChange={setRingMode}
               options={[
-                { value: 'timing', label: 'Ring' },
-                { value: 'lead', label: 'Lead time' },
+                { value: 'timing', label: 'Кольцо' },
+                { value: 'lead', label: 'Заранее' },
               ]}
             />
           </div>
@@ -138,9 +145,9 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
                 })}
               </div>
               <p className="footnote" style={{ marginTop: 12 }}>
-                Each ring is one symptom; brightness is how often you logged it on that cycle day.
-                Drawn as a loop because the cycle is one — premenstrual symptoms sit right next to
-                day 1, which is exactly where they belong.
+                Каждое кольцо — один симптом; яркость показывает, как часто вы отмечали его в этот
+                день цикла. Нарисовано по кругу, потому что цикл — это круг: предменструальные симптомы
+                оказываются прямо рядом с 1-м днём, где им и место.
               </p>
             </>
           ) : (
@@ -158,7 +165,7 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
                         </span>
                       </span>
                       <span className="small num">
-                        {m.typicalDay}d before · {m.cyclesSeen} cycles
+                        за {daysWord(m.typicalDay)} · {inCycles(m.cyclesSeen)}
                       </span>
                     </div>
                     <div style={{ height: 24, position: 'relative' }}>
@@ -182,23 +189,23 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
                     </div>
                     <div className="row between">
                       <span className="tick" style={{ fontSize: 9, color: 'var(--ink-4)' }}>
-                        16 DAYS BEFORE
+                        ЗА 16 ДНЕЙ
                       </span>
                       <span className="tick" style={{ fontSize: 9, color: 'var(--ink-4)' }}>
-                        PERIOD
+                        МЕНСТРУАЦИЯ
                       </span>
                     </div>
                   </div>
                 ))
               ) : (
                 <p className="body">
-                  No symptom has appeared in enough separate cycles yet for the model to trust its
-                  timing. Two cycles is usually enough for the first pattern to show up.
+                  Пока ни один симптом не встречался в достаточном числе циклов, чтобы модель могла
+                  доверять его времени. Обычно первая закономерность видна уже после двух циклов.
                 </p>
               )}
               <p className="footnote">
-                These are the symptoms that track the <em>end</em> of your cycle rather than a fixed
-                calendar day — the ones that actually move the prediction when you log them.
+                Это симптомы, привязанные к <em>концу</em> цикла, а не к дате в календаре, — именно
+                они сдвигают прогноз, когда вы их отмечаете.
               </p>
             </div>
           )}
@@ -206,7 +213,7 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
       ) : null}
 
       <Card delay={0.26}>
-        <CardHead title="Hormone shape" aside="illustrative" />
+        <CardHead title="Форма гормонального фона" aside="иллюстрация" />
         <HormoneCurves
           cycleDay={prediction.cycleDay ?? 1}
           ovulationDay={Math.round(ovDay)}
@@ -214,22 +221,22 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
           bleedDays={stats.meanBleedDays}
         />
         <p className="footnote" style={{ marginTop: 12 }}>
-          Curve shapes are the textbook cycle, stretched to your predicted ovulation day and length.
-          They explain the phases; they are not measurements of you.
+          Формы кривых — это цикл из учебника, растянутый под ваш прогнозируемый день овуляции и
+          длину цикла. Они объясняют фазы, но не являются вашими измерениями.
         </p>
       </Card>
 
       <Card delay={0.32}>
-        <CardHead title="Conception odds by day" aside="next 32 days" />
+        <CardHead title="Шанс зачатия по дням" aside="ближайшие 32 дня" />
         <FertilityStrip days={prediction.fertility} today={prediction.today} />
         <p className="footnote" style={{ marginTop: 10 }}>
-          Per-day chance that unprotected sex leads to conception, spread across the uncertainty in
-          when you'll ovulate. Not a contraceptive method.
+          Шанс, что незащищённый секс в этот день приведёт к зачатию, с учётом неопределённости дня
+          овуляции. Это не метод контрацепции.
         </p>
       </Card>
 
       <Card delay={0.38}>
-        <CardHead title="What the model noticed" />
+        <CardHead title="Что заметила модель" />
         <div>
           {prediction.insights.map((ins) => (
             <div className="insight" key={ins.id}>
@@ -239,7 +246,7 @@ export function InsightsView({ prediction }: { prediction: Prediction }) {
                 <p className="small" style={{ color: 'var(--ink-2)' }}>
                   {ins.body}
                 </p>
-                {ins.clinical ? <span className="clinical-tag">worth raising with a clinician</span> : null}
+                {ins.clinical ? <span className="clinical-tag">стоит обсудить с врачом</span> : null}
               </div>
             </div>
           ))}

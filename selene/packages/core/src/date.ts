@@ -96,27 +96,69 @@ export function addMonths(iso: ISODate, n: number): ISODate {
   return `${ny}-${`${nm + 1}`.padStart(2, '0')}-${`${nd}`.padStart(2, '0')}`;
 }
 
+/** Nominative month names, for headings: «Декабрь 2026». */
 const MONTHS = [
-  'January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December',
+  'Январь', 'Февраль', 'Март', 'Апрель', 'Май', 'Июнь',
+  'Июль', 'Август', 'Сентябрь', 'Октябрь', 'Ноябрь', 'Декабрь',
 ];
 
+/** Genitive month names, for dates: «15 декабря». */
+const MONTHS_GEN = [
+  'января', 'февраля', 'марта', 'апреля', 'мая', 'июня',
+  'июля', 'августа', 'сентября', 'октября', 'ноября', 'декабря',
+];
+
+const MONTHS_SHORT = [
+  'янв', 'фев', 'мар', 'апр', 'мая', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек',
+];
+
+/** Short weekday names, Sunday first (matches `weekday()`). */
+export const WEEKDAYS_SHORT = ['Вс', 'Пн', 'Вт', 'Ср', 'Чт', 'Пт', 'Сб'];
+
 export function monthName(iso: ISODate, short = false): string {
-  const name = MONTHS[Number(iso.slice(5, 7)) - 1];
-  return short ? name.slice(0, 3) : name;
+  const i = Number(iso.slice(5, 7)) - 1;
+  return short ? MONTHS_SHORT[i] : MONTHS[i];
 }
 
+/** «28 дек» — compact, for charts and dense rows. */
 export function formatShort(iso: ISODate): string {
-  return `${monthName(iso, true)} ${Number(iso.slice(8, 10))}`;
+  return `${Number(iso.slice(8, 10))} ${MONTHS_SHORT[Number(iso.slice(5, 7)) - 1]}`;
 }
 
-/** "in 4 days" / "3 days ago" / "today". */
+/** «28 декабря» — for sentences. */
+export function formatLong(iso: ISODate): string {
+  return `${Number(iso.slice(8, 10))} ${MONTHS_GEN[Number(iso.slice(5, 7)) - 1]}`;
+}
+
+/**
+ * Russian plural form: `plural(5, ['день', 'дня', 'дней'])` → «дней».
+ * Russian has three forms keyed on the last one or two digits, so the
+ * English "add an s" rule produces wrong text for most numbers.
+ */
+export function plural(n: number, forms: [string, string, string]): string {
+  const abs = Math.abs(Math.trunc(n));
+  const mod100 = abs % 100;
+  const mod10 = abs % 10;
+  if (mod100 >= 11 && mod100 <= 14) return forms[2];
+  if (mod10 === 1) return forms[0];
+  if (mod10 >= 2 && mod10 <= 4) return forms[1];
+  return forms[2];
+}
+
+export const DAY_FORMS: [string, string, string] = ['день', 'дня', 'дней'];
+
+/** «12 дней» */
+export function daysWord(n: number): string {
+  return `${n} ${plural(n, DAY_FORMS)}`;
+}
+
+/** «через 4 дня» / «3 дня назад» / «сегодня». */
 export function relativeDays(from: ISODate, to: ISODate): string {
   const d = diffDays(from, to);
-  if (d === 0) return 'today';
-  if (d === 1) return 'tomorrow';
-  if (d === -1) return 'yesterday';
-  return d > 0 ? `in ${d} days` : `${-d} days ago`;
+  if (d === 0) return 'сегодня';
+  if (d === 1) return 'завтра';
+  if (d === -1) return 'вчера';
+  return d > 0 ? `через ${daysWord(d)}` : `${daysWord(-d)} назад`;
 }
 
 /** Inclusive range of dates. */

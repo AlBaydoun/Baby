@@ -26,11 +26,11 @@ export interface PhaseColor {
 }
 
 export const PHASE_COLORS: Record<Phase, PhaseColor> = {
-  menstrual: { bright: '#FF4D6D', deep: '#7E1734', label: 'Menstrual' },
-  follicular: { bright: '#37E0B0', deep: '#0B6E68', label: 'Follicular' },
-  fertile: { bright: '#B07BFF', deep: '#4A22B0', label: 'Fertile' },
-  ovulation: { bright: '#FFC94D', deep: '#C25A16', label: 'Ovulation' },
-  luteal: { bright: '#7B9BFF', deep: '#2C39A8', label: 'Luteal' },
+  menstrual: { bright: '#FF4D6D', deep: '#7E1734', label: 'Менструация' },
+  follicular: { bright: '#37E0B0', deep: '#0B6E68', label: 'Фолликулярная' },
+  fertile: { bright: '#B07BFF', deep: '#4A22B0', label: 'Фертильная' },
+  ovulation: { bright: '#FFC94D', deep: '#C25A16', label: 'Овуляция' },
+  luteal: { bright: '#7B9BFF', deep: '#2C39A8', label: 'Лютеиновая' },
 };
 
 export type ThemeName = 'aurora' | 'ember' | 'moss' | 'noir';
@@ -40,10 +40,10 @@ export type ThemeName = 'aurora' | 'ember' | 'moss' | 'noir';
  * so the meaning of a colour never changes between themes.
  */
 export const THEMES: Record<ThemeName, { ground: string; surface: string; accent: string; label: string }> = {
-  aurora: { ground: '#07080F', surface: '#0E1019', accent: '#8B7BFF', label: 'Aurora' },
-  ember: { ground: '#0D0806', surface: '#171010', accent: '#FF8A5C', label: 'Ember' },
-  moss: { ground: '#050B09', surface: '#0D1614', accent: '#4FD8A8', label: 'Moss' },
-  noir: { ground: '#08090A', surface: '#131416', accent: '#C9CCD6', label: 'Noir' },
+  aurora: { ground: '#07080F', surface: '#0E1019', accent: '#8B7BFF', label: 'Аврора' },
+  ember: { ground: '#0D0806', surface: '#171010', accent: '#FF8A5C', label: 'Угли' },
+  moss: { ground: '#050B09', surface: '#0D1614', accent: '#4FD8A8', label: 'Мох' },
+  noir: { ground: '#08090A', surface: '#131416', accent: '#C9CCD6', label: 'Нуар' },
 };
 
 export function hexToRgb01(hex: string): [number, number, number] {
@@ -77,14 +77,14 @@ export const CATEGORY_COLORS: Record<string, string> = {
 };
 
 export const FLOW_COLORS = ['#3A3F52', '#F7A8B8', '#FF7590', '#FF4D6D', '#C31E44'];
-export const FLOW_LABELS = ['None', 'Spotting', 'Light', 'Medium', 'Heavy'];
+export const FLOW_LABELS = ['Нет', 'Мажущие', 'Скудные', 'Умеренные', 'Обильные'];
 
 export const MUCUS_LABELS: Record<string, string> = {
-  dry: 'Dry',
-  sticky: 'Sticky',
-  creamy: 'Creamy',
-  watery: 'Watery',
-  eggwhite: 'Egg white',
+  dry: 'Сухо',
+  sticky: 'Липкая',
+  creamy: 'Кремообразная',
+  watery: 'Водянистая',
+  eggwhite: 'Как белок',
 };
 
-export const INTENSITY_LABELS = ['', 'Mild', 'Moderate', 'Strong'];
+export const INTENSITY_LABELS = ['', 'Слабо', 'Умеренно', 'Сильно'];

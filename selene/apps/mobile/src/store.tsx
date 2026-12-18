@@ -25,7 +25,7 @@ import {
   type Settings,
 } from '@selene/core';
 
-const STORAGE_KEY = 'selene.v1';
+const STORAGE_KEY = 'marina.v1';
 
 interface Store {
   ready: boolean;

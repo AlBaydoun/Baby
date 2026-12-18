@@ -100,7 +100,7 @@ export function CycleHistory({
   const bw = (W - padL - 6) / done.length;
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Cycle length history">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="История длины циклов">
       {/* ±1 SD band around the working mean */}
       <rect
         x={padL}
@@ -195,7 +195,7 @@ export function PredictionPmf({ event, today }: { event: PredictedEvent; today: 
   const modeOff = diffDays(today, event.date);
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Probability the next period starts on each day">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Вероятность начала менструации по дням">
       <rect
         x={((loOff - bars[0].off) / bars.length) * W}
         y={padT - 4}
@@ -246,10 +246,10 @@ export function PredictionPmf({ event, today }: { event: PredictedEvent; today: 
 // ---------------------------------------------------------------------------
 
 const HORMONES = [
-  { key: 'estrogen', label: 'Estrogen', color: '#37E0B0' },
-  { key: 'progesterone', label: 'Progesterone', color: '#7B9BFF' },
-  { key: 'lh', label: 'LH', color: '#FFC94D' },
-  { key: 'fsh', label: 'FSH', color: '#B07BFF' },
+  { key: 'estrogen', label: 'Эстроген', color: '#37E0B0' },
+  { key: 'progesterone', label: 'Прогестерон', color: '#7B9BFF' },
+  { key: 'lh', label: 'ЛГ', color: '#FFC94D' },
+  { key: 'fsh', label: 'ФСГ', color: '#B07BFF' },
 ] as const;
 
 /**
@@ -289,7 +289,7 @@ export function HormoneCurves({
 
   return (
     <div>
-      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Modelled hormone levels across the cycle">
+      <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Модельные уровни гормонов по циклу">
         <defs>
           <linearGradient id={`${gid}-menses`} x1="0" y1="0" x2="0" y2="1">
             <stop offset="0%" stopColor={rgba(PHASE_COLORS.menstrual.bright, 0.22)} />
@@ -299,7 +299,7 @@ export function HormoneCurves({
         <rect x={0} y={padT - 6} width={(bleedDays / length) * W} height={H - padT - padB + 6} fill={`url(#${gid}-menses)`} />
         <line x1={ovX} x2={ovX} y1={padT - 6} y2={H - padB} stroke={PHASE_COLORS.ovulation.bright} strokeWidth={1} strokeDasharray="2 3" opacity={0.7} />
         <text className="tick" x={ovX + 4} y={padT + 2} fill={PHASE_COLORS.ovulation.bright}>
-          OV
+          ОВ
         </text>
         {series.map((s, i) => (
           <DrawPath key={s.key} d={s.d} stroke={s.color} width={1.8} delay={0.1 + i * 0.12} opacity={0.92} />
@@ -308,10 +308,10 @@ export function HormoneCurves({
         <circle cx={todayX} cy={padT - 6} r={2.6} fill="var(--ink)" />
         <line x1={0} x2={W} y1={H - padB} y2={H - padB} stroke="var(--hairline)" />
         <text className="tick" x={0} y={H - 5}>
-          DAY 1
+          ДЕНЬ 1
         </text>
         <text className="tick" x={W} y={H - 5} textAnchor="end">
-          DAY {length}
+          ДЕНЬ {length}
         </text>
       </svg>
       <div className="legend" style={{ marginTop: 10 }}>
@@ -338,7 +338,7 @@ export function FertilityStrip({ days, today }: { days: FertilityDay[]; today: I
   const bw = W / window.length;
 
   return (
-    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Estimated chance of conception by day">
+    <svg className="chart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label="Оценка шанса зачатия по дням">
       {window.map((d, i) => {
         const h = (d.pConception / max) * (H - 22);
         const isPeak = d.pConception === max;
@@ -424,7 +424,7 @@ export function SymptomRing({
       className="chart"
       viewBox={`0 0 ${size} ${size}`}
       role="img"
-      aria-label="Learned symptom probability by cycle day"
+      aria-label="Вероятность симптомов по дням цикла"
       style={{ maxWidth: size, margin: '0 auto' }}
     >
       {[...Array(length)].map((_, d) => {
@@ -473,10 +473,10 @@ export function SymptomRing({
       })}
       <circle cx={cx} cy={cy} r={rIn - 6} fill="none" stroke="var(--hairline)" strokeWidth={1} />
       <text className="tick" x={cx} y={cy - 2} textAnchor="middle" fill="var(--ink-3)">
-        CYCLE
+        ЦИКЛ
       </text>
       <text className="tick" x={cx} y={cy + 9} textAnchor="middle" fill="var(--ink-3)">
-        DAY
+        ДЕНЬ
       </text>
     </svg>
   );

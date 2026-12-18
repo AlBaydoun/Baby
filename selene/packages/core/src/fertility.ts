@@ -83,24 +83,24 @@ export function phaseFor(
 }
 
 export const PHASE_LABELS: Record<Phase, string> = {
-  menstrual: 'Menstrual',
-  follicular: 'Follicular',
-  fertile: 'Fertile window',
-  ovulation: 'Ovulation',
-  luteal: 'Luteal',
+  menstrual: 'Менструация',
+  follicular: 'Фолликулярная фаза',
+  fertile: 'Фертильное окно',
+  ovulation: 'Овуляция',
+  luteal: 'Лютеиновая фаза',
 };
 
 export const PHASE_BLURBS: Record<Phase, string> = {
   menstrual:
-    'The lining sheds and hormones sit at their lowest. Energy often dips; rest is doing real work here.',
+    'Эндометрий обновляется, уровень гормонов самый низкий. Энергии часто меньше — отдых сейчас действительно работает на вас.',
   follicular:
-    'Estrogen climbs as follicles mature. Most people find energy, mood and skin lift through this stretch.',
+    'Эстроген растёт, фолликулы созревают. Обычно в этот период улучшаются энергия, настроение и кожа.',
   fertile:
-    'Estrogen peaks and cervical mucus turns slippery. This is the window where conception is possible.',
+    'Эстроген на пике, слизь становится скользкой и тянущейся. Это окно, когда возможно зачатие.',
   ovulation:
-    'A follicle releases an egg after the LH surge. Some feel a one-sided twinge; libido often peaks.',
+    'После пика ЛГ фолликул выпускает яйцеклетку. Иногда ощущается лёгкая боль с одной стороны; либидо часто на максимуме.',
   luteal:
-    'Progesterone rises then falls. Premenstrual symptoms usually cluster in the last few days of this phase.',
+    'Прогестерон растёт, затем падает. Предменструальные симптомы обычно собираются в последние дни этой фазы.',
 };
 
 /**

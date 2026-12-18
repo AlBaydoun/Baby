@@ -3,6 +3,9 @@ import { Text, View } from 'react-native';
 import Animated, { FadeIn, FadeInDown } from 'react-native-reanimated';
 import {
   PHASE_BLURBS,
+  PHASE_LABELS,
+  daysWord,
+  formatLong,
   PHASE_COLORS,
   SYMPTOM_BY_ID,
   diffDays,
@@ -15,9 +18,9 @@ import { Card, CardHead, Meter, T, styles } from '../ui';
 import { CycleRing, PhasePill } from '../CycleRing';
 
 const HORMONES = [
-  { key: 'estrogen', label: 'Estrogen', color: PHASE_COLORS.follicular.bright },
-  { key: 'progesterone', label: 'Progesterone', color: PHASE_COLORS.luteal.bright },
-  { key: 'lh', label: 'LH', color: PHASE_COLORS.ovulation.bright },
+  { key: 'estrogen', label: 'Эстроген', color: PHASE_COLORS.follicular.bright },
+  { key: 'progesterone', label: 'Прогестерон', color: PHASE_COLORS.luteal.bright },
+  { key: 'lh', label: 'ЛГ', color: PHASE_COLORS.ovulation.bright },
 ] as const;
 
 export function TodayScreen({
@@ -47,8 +50,8 @@ export function TodayScreen({
 
       <Card delay={120}>
         <CardHead
-          title={PHASE_COLORS[prediction.phase].label}
-          aside={`${Math.round(prediction.phaseProgress * 100)}% through`}
+          title={PHASE_LABELS[prediction.phase]}
+          aside={`пройдено ${Math.round(prediction.phaseProgress * 100)}%`}
         />
         <Text style={styles.body}>{PHASE_BLURBS[prediction.phase]}</Text>
         <View style={{ gap: 12, marginTop: 6 }}>
@@ -57,13 +60,13 @@ export function TodayScreen({
           ))}
         </View>
         <Text style={styles.footnote}>
-          Hormone levels are modelled from the shape of your predicted cycle, not measured.
+          Уровни гормонов смоделированы по форме вашего прогнозируемого цикла, а не измерены.
         </Text>
       </Card>
 
       {upcoming.length ? (
         <Card delay={180}>
-          <CardHead title="What's likely next" aside="next 5 days" />
+          <CardHead title="Что вероятно дальше" aside="ближайшие 5 дней" />
           <View style={{ gap: 12 }}>
             {upcoming.map((s) => {
               const def = SYMPTOM_BY_ID[s.id];
@@ -94,38 +97,38 @@ export function TodayScreen({
             })}
           </View>
           <Text style={styles.footnote}>
-            Learned from when these showed up in your own past cycles.
+            Выучено по тому, когда эти симптомы появлялись в ваших прошлых циклах.
           </Text>
         </Card>
       ) : null}
 
       <Card delay={240}>
-        <CardHead title="Fertile window" />
+        <CardHead title="Фертильное окно" />
         {prediction.ovulationPassed && prediction.nextCycleFertileWindow ? (
           <Text style={styles.body}>
-            This cycle's window has passed — ovulation was estimated for{' '}
-            {formatShort(prediction.ovulation.date)}. The next one is expected around{' '}
-            {formatShort(prediction.nextCycleFertileWindow.start)} to{' '}
+            Окно этого цикла уже прошло — овуляция, по оценке, была{' '}
+            {formatLong(prediction.ovulation.date)}. Следующее ожидается примерно с{' '}
+            {formatShort(prediction.nextCycleFertileWindow.start)} по{' '}
             {formatShort(prediction.nextCycleFertileWindow.end)}.
           </Text>
         ) : (
           <Text style={styles.body}>
-            Most likely {formatShort(prediction.fertileWindow.start)} to{' '}
-            {formatShort(prediction.fertileWindow.end)}, peaking around{' '}
-            {formatShort(prediction.fertileWindow.peak)}. Ovulation is estimated for{' '}
-            {formatShort(prediction.ovulation.date)}.
+            Вероятнее всего с {formatShort(prediction.fertileWindow.start)} по{' '}
+            {formatShort(prediction.fertileWindow.end)}, пик около{' '}
+            {formatLong(prediction.fertileWindow.peak)}. Овуляция ожидается{' '}
+            {formatLong(prediction.ovulation.date)}.
           </Text>
         )}
         <Text style={styles.footnote}>
-          Predicted windows are estimates from your history. They are not a contraceptive method and cannot
-          rule out pregnancy.
+          Прогнозируемые окна — это оценка по вашей истории. Это не метод контрацепции, и такой прогноз
+          не исключает беременность.
         </Text>
       </Card>
 
       <Card delay={300} style={{ borderColor: rgba(color.bright, 0.35) }}>
-        <CardHead title="Today" />
+        <CardHead title="Сегодня" />
         <Text style={styles.body}>
-          The model sharpens with every day you record. Even one tap feeds the timing it learns.
+          Модель точнее с каждым отмеченным днём. Даже одно касание помогает ей узнать ваш ритм.
         </Text>
         <Text
           accessibilityRole="button"
@@ -142,7 +145,7 @@ export function TodayScreen({
             overflow: 'hidden',
           }}
         >
-          Log today
+          Отметить сегодня
         </Text>
       </Card>
     </View>
@@ -156,7 +159,7 @@ export function Hero({ prediction, size = 280 }: { prediction: Prediction; size?
   return (
       <View style={{ alignItems: 'center', paddingTop: 26, gap: 6 }}>
         <CycleRing prediction={prediction} size={size}>
-          <Text style={[styles.eyebrow, { color: T.ink2, textShadowColor: '#000', textShadowRadius: 8 }]}>Cycle day</Text>
+          <Text style={[styles.eyebrow, { color: T.ink2, textShadowColor: '#000', textShadowRadius: 8 }]}>День цикла</Text>
           <Text
             style={{
               fontFamily: T.mono,
@@ -174,14 +177,14 @@ export function Hero({ prediction, size = 280 }: { prediction: Prediction; size?
 
         <Animated.Text entering={FadeInDown.delay(320)} style={[styles.h1, { textAlign: 'center', marginTop: 14 }]}>
           {prediction.daysLate > 0
-            ? `Period ${prediction.daysLate} day${prediction.daysLate === 1 ? '' : 's'} late`
+            ? `Задержка ${daysWord(prediction.daysLate)}`
             : days === 0
-              ? 'Period expected today'
-              : `Period ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
+              ? 'Менструация ожидается сегодня'
+              : `Менструация ${relativeDays(prediction.today, prediction.nextPeriod.date)}`}
         </Animated.Text>
         <Animated.Text entering={FadeIn.delay(420)} style={styles.small}>
           {formatShort(prediction.nextPeriod.earliest)} – {formatShort(prediction.nextPeriod.latest)} ·{' '}
-          {Math.round(prediction.nextPeriod.confidence * 100)}% confidence
+          {Math.round(prediction.nextPeriod.confidence * 100)}% уверенности
         </Animated.Text>
       </View>
 

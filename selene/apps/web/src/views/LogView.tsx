@@ -78,7 +78,7 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
               className="btn ghost"
               style={{ padding: '6px 11px' }}
               onClick={() => onDateChange(addDays(date, -1))}
-              aria-label="Previous day"
+              aria-label="Предыдущий день"
             >
               ←
             </button>
@@ -88,7 +88,7 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
               style={{ padding: '6px 11px' }}
               onClick={() => onDateChange(addDays(date, 1))}
               disabled={isFuture}
-              aria-label="Next day"
+              aria-label="Следующий день"
               aria-disabled={isFuture}
             >
               →
@@ -97,7 +97,7 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
         </div>
 
         <p className="eyebrow" style={{ marginBottom: 9 }}>
-          Flow
+          Выделения
         </p>
         <div className="chip-grid">
           {FLOW_LABELS.map((label, i) => (
@@ -193,7 +193,7 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
                           whileTap={{ scale: 0.94 }}
                           transition={SPRING}
                           style={{ ['--chip-color' as string]: CATEGORY_COLORS[cat] }}
-                          title={level ? INTENSITY_LABELS[level] : 'Tap to log'}
+                          title={level ? INTENSITY_LABELS[level] : 'Нажмите, чтобы отметить'}
                         >
                           <span className="chip-icon">{s.icon}</span>
                           {s.label}
@@ -216,37 +216,37 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
         transition={{ duration: 0.4, delay: 0.3 }}
       >
         <h2 className="h2" style={{ marginBottom: 16 }}>
-          How the day went
+          Как прошёл день
         </h2>
 
         <div className="stack" style={{ gap: 18 }}>
           <RangeRow
-            label="Mood"
+            label="Настроение"
             min={-2}
             max={2}
             value={log.mood ?? 0}
-            display={['Awful', 'Low', 'Even', 'Good', 'Great'][(log.mood ?? 0) + 2]}
+            display={['Ужасно', 'Плохо', 'Ровно', 'Хорошо', 'Отлично'][(log.mood ?? 0) + 2]}
             onChange={(v) => patchNumber('mood', v)}
             onClear={() => patchLog(date, { mood: undefined })}
             active={log.mood !== undefined}
           />
           <RangeRow
-            label="Energy"
+            label="Энергия"
             min={1}
             max={5}
             value={log.energy ?? 3}
-            display={['Drained', 'Low', 'Steady', 'Good', 'Buzzing'][(log.energy ?? 3) - 1]}
+            display={['Без сил', 'Мало', 'Ровно', 'Хорошо', 'Бодрость'][(log.energy ?? 3) - 1]}
             onChange={(v) => patchNumber('energy', v)}
             onClear={() => patchLog(date, { energy: undefined })}
             active={log.energy !== undefined}
           />
           <RangeRow
-            label="Sleep"
+            label="Сон"
             min={0}
             max={12}
             step={0.5}
             value={log.sleepHours ?? 7.5}
-            display={`${(log.sleepHours ?? 7.5).toFixed(1)} h`}
+            display={`${(log.sleepHours ?? 7.5).toFixed(1).replace('.', ',')} ч`}
             onChange={(v) => patchNumber('sleepHours', v)}
             onClear={() => patchLog(date, { sleepHours: undefined })}
             active={log.sleepHours !== undefined}
@@ -261,14 +261,14 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
         transition={{ duration: 0.4, delay: 0.34 }}
       >
         <h2 className="h2" style={{ marginBottom: 6 }}>
-          Fertility signs
+          Признаки фертильности
         </h2>
         <p className="small" style={{ marginBottom: 16 }}>
-          Optional — but these are what let the model pin ovulation rather than infer it.
+          Необязательно — но именно они позволяют модели точно определить овуляцию, а не вычислять её.
         </p>
 
         <p className="eyebrow" style={{ marginBottom: 9 }}>
-          Cervical mucus
+          Цервикальная слизь
         </p>
         <div className="chip-grid" style={{ marginBottom: 18 }}>
           {MUCUS_ORDER.map((m, i) => (
@@ -288,7 +288,7 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
         </div>
 
         <p className="eyebrow" style={{ marginBottom: 9 }}>
-          Ovulation test
+          Тест на овуляцию
         </p>
         <div className="chip-grid" style={{ marginBottom: 18 }}>
           {(['negative', 'positive'] as const).map((r) => (
@@ -303,14 +303,14 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
                   r === 'positive' ? PHASE_COLORS.ovulation.bright : 'var(--ink-3)',
               }}
             >
-              {r === 'positive' ? 'LH positive' : 'LH negative'}
+              {r === 'positive' ? 'ЛГ положительный' : 'ЛГ отрицательный'}
             </button>
           ))}
         </div>
 
         <div className="row between" style={{ gap: 14 }}>
           <label className="eyebrow" htmlFor="bbt-input">
-            Waking temperature
+            Базальная температура
           </label>
           <div className="row" style={{ gap: 8 }}>
             <input
@@ -347,12 +347,12 @@ export function LogView({ date, onDateChange }: { date: ISODate; onDateChange: (
         transition={{ duration: 0.4, delay: 0.38 }}
       >
         <label className="eyebrow" htmlFor="notes" style={{ display: 'block', marginBottom: 9 }}>
-          Notes
+          Заметки
         </label>
         <textarea
           id="notes"
           rows={3}
-          placeholder="Anything worth remembering about today."
+          placeholder="Всё, что хочется запомнить об этом дне."
           value={log.notes ?? ''}
           onChange={(e) => patchLog(date, { notes: e.target.value || undefined })}
           style={{
@@ -403,7 +403,7 @@ function RangeRow({
           onClick={onClear}
           style={{ color: active ? 'var(--ink)' : 'var(--ink-4)' }}
         >
-          {active ? display : 'not set'}
+          {active ? display : 'не указано'}
         </button>
       </div>
       <input

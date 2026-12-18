@@ -5,12 +5,19 @@ import {
   PHASE_COLORS,
   SYMPTOM_BY_ID,
   buildCycles,
+  daysWord,
+  formatLong,
   formatShort,
+  plural,
   rgba,
   type Prediction,
 } from '@selene/core';
 import { Card, CardHead, Stat, T, styles } from '../ui';
 import { useStore } from '../store';
+
+/** Russian uses a decimal comma: «30,2». */
+const f1 = (x: number) => x.toFixed(1).replace('.', ',');
+const inCycles = (n: number) => `${n} ${plural(n, ['цикле', 'циклах', 'циклах'])}`;
 
 export function InsightsScreen({ prediction }: { prediction: Prediction }) {
   const { logs } = useStore();
@@ -31,14 +38,14 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
   return (
     <View style={{ gap: 18, paddingTop: 8 }}>
       <Card>
-        <CardHead title="Your numbers" aside={`${stats.n} cycles`} />
+        <CardHead title="Ваши показатели" aside={`полных циклов: ${stats.n}`} />
         <View style={{ flexDirection: 'row', flexWrap: 'wrap' }}>
-          <Stat label="Cycle length" value={stats.meanLength.toFixed(1)} unit="d" />
-          <Stat label="Variation" value={`±${stats.sdLength.toFixed(1)}`} unit="d" />
-          <Stat label="Period" value={stats.meanBleedDays.toFixed(1)} unit="d" />
-          <Stat label="Luteal phase" value={stats.lutealLength.toFixed(1)} unit="d" />
+          <Stat label="Длина цикла" value={f1(stats.meanLength)} unit="дн" />
+          <Stat label="Разброс" value={`±${f1(stats.sdLength)}`} unit="дн" />
+          <Stat label="Менструация" value={f1(stats.meanBleedDays)} unit="дн" />
+          <Stat label="Лютеиновая фаза" value={f1(stats.lutealLength)} unit="дн" />
           <Stat
-            label="Regularity"
+            label="Регулярность"
             value={stats.regularity}
             unit="/100"
             tone={
@@ -50,16 +57,16 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
             }
           />
           <Stat
-            label="Range"
+            label="Диапазон"
             value={stats.shortest && stats.longest ? `${stats.shortest}–${stats.longest}` : '—'}
-            unit={stats.shortest ? 'd' : undefined}
+            unit={stats.shortest ? 'дн' : undefined}
           />
         </View>
       </Card>
 
       {cycles.length >= 2 ? (
         <Card>
-          <CardHead title="Cycle history" aside={`last ${cycles.length}`} />
+          <CardHead title="История циклов" aside={`последние ${cycles.length}`} />
           <Svg width="100%" height={H} viewBox={`0 0 ${W} ${H}`}>
             <Rect
               x={0}
@@ -106,7 +113,7 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
 
       {premenstrual.length ? (
         <Card>
-          <CardHead title="Lead times" aside="premenstrual" />
+          <CardHead title="Заранее" aside="до менструации" />
           <View style={{ gap: 12 }}>
             {premenstrual.map((m) => (
               <View key={m.symptomId} style={[styles.row, styles.between]}>
@@ -119,20 +126,20 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
                   </Text>
                 </View>
                 <Text style={[styles.num, { fontSize: 12, color: T.ink2 }]}>
-                  {m.typicalDay}d before · {m.cyclesSeen} cycles
+                  за {daysWord(m.typicalDay)} · {inCycles(m.cyclesSeen)}
                 </Text>
               </View>
             ))}
           </View>
           <Text style={styles.footnote}>
-            These track the end of your cycle rather than a fixed calendar day — they are what move the
-            prediction when you log them.
+            Эти симптомы привязаны к концу цикла, а не к дате в календаре, — именно они сдвигают прогноз,
+            когда вы их отмечаете.
           </Text>
         </Card>
       ) : null}
 
       <Card>
-        <CardHead title="What the model noticed" />
+        <CardHead title="Что заметила модель" />
         <View style={{ gap: 14 }}>
           {prediction.insights.map((ins) => (
             <View key={ins.id} style={{ flexDirection: 'row', gap: 12 }}>
@@ -159,8 +166,8 @@ export function InsightsScreen({ prediction }: { prediction: Prediction }) {
       </Card>
 
       <Text style={[styles.footnote, { paddingHorizontal: 4 }]}>
-        Everything is stored on this device. Selene is not a medical device, not a diagnosis, and not a
-        contraceptive method. Last recalculated {formatShort(prediction.today)}.
+        Всё хранится на этом устройстве. Marina — не медицинское изделие, не диагноз и не метод
+        контрацепции. Пересчитано {formatLong(prediction.today)}.
       </Text>
     </View>
   );

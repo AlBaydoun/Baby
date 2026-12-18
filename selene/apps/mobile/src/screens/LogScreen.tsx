@@ -60,14 +60,14 @@ export function LogScreen({ date, onDateChange }: { date: ISODate; onDateChange:
           </View>
           <View style={styles.row}>
             <Pressable
-              accessibilityLabel="Previous day"
+              accessibilityLabel="Предыдущий день"
               onPress={() => onDateChange(addDays(date, -1))}
               style={styles.chip}
             >
               <Text style={{ color: T.ink }}>←</Text>
             </Pressable>
             <Pressable
-              accessibilityLabel="Next day"
+              accessibilityLabel="Следующий день"
               disabled={date >= today}
               onPress={() => onDateChange(addDays(date, 1))}
               style={[styles.chip, date >= today && { opacity: 0.35 }]}
@@ -77,7 +77,7 @@ export function LogScreen({ date, onDateChange }: { date: ISODate; onDateChange:
           </View>
         </View>
 
-        <Text style={styles.eyebrow}>Flow</Text>
+        <Text style={styles.eyebrow}>Выделения</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {FLOW_LABELS.map((label, i) => (
             <Chip
@@ -151,12 +151,12 @@ export function LogScreen({ date, onDateChange }: { date: ISODate; onDateChange:
       })}
 
       <Card>
-        <CardHead title="Fertility signs" />
+        <CardHead title="Признаки фертильности" />
         <Text style={styles.small}>
-          Optional — but these are what let the model pin ovulation rather than infer it.
+          Необязательно — но именно они позволяют модели точно определить овуляцию, а не вычислять её.
         </Text>
 
-        <Text style={styles.eyebrow}>Cervical mucus</Text>
+        <Text style={styles.eyebrow}>Цервикальная слизь</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {MUCUS_ORDER.map((m) => (
             <Chip
@@ -172,12 +172,12 @@ export function LogScreen({ date, onDateChange }: { date: ISODate; onDateChange:
           ))}
         </View>
 
-        <Text style={styles.eyebrow}>Ovulation test</Text>
+        <Text style={styles.eyebrow}>Тест на овуляцию</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
           {(['negative', 'positive'] as const).map((r) => (
             <Chip
               key={r}
-              label={r === 'positive' ? 'LH positive' : 'LH negative'}
+              label={r === 'positive' ? 'ЛГ положительный' : 'ЛГ отрицательный'}
               color={r === 'positive' ? '#FFC94D' : T.ink3}
               active={log.lh === r}
               onPress={() => {
