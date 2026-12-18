@@ -870,3 +870,10 @@ button {
     scroll-behavior: auto !important;
   }
 }
+
+/* The label above the day number sits directly on the lit orb; without a
+   shadow it disappears into the surface. */
+.hero-inner .eyebrow {
+  color: var(--ink-2);
+  text-shadow: 0 0 10px rgba(0, 0, 0, 0.9), 0 0 2px rgba(0, 0, 0, 0.8);
+}
